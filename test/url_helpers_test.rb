@@ -229,6 +229,15 @@ class UrlHelpersTest < ActiveSupport::TestCase
     assert_equal '/tables/22/edit', controller.send(:edit_resource_path)
   end
 
+  def test_shallow_url_helper_preserves_segments_for_an_unknown_kind
+    result = ButtonsController.send(
+      :handle_shallow_resource, nil, :unknown,
+      [:display, :window, :button], [:@display, :@window, :@button]
+    )
+
+    assert_equal [[:display, :window, :button], [:@display, :@window, :@button]], result
+  end
+
   def test_url_helpers_on_simple_inherited_resource_using_uncountable # rubocop:disable Minitest/NoAssertions
     controller = NewsController.new
     controller.instance_variable_set(:@news, :news)
