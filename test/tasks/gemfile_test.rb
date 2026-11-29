@@ -1,13 +1,23 @@
 # frozen_string_literal: true
 require "minitest/autorun"
+require "bundler"
+require "open3"
+require "tmpdir"
 
 class GemfilesTest < Minitest::Test
   def test_gemfile_is_up_to_date
-    gemfile = ENV["BUNDLE_GEMFILE"] || "Gemfile"
+    gemfile = File.expand_path(ENV.fetch("BUNDLE_GEMFILE", "Gemfile"))
     current_lockfile = File.read("#{gemfile}.lock")
 
-    new_lockfile = Bundler.with_original_env do
-      `bundle lock --print`
+    new_lockfile = Dir.mktmpdir do |dir|
+      lockfile = File.join(dir, "Gemfile.lock")
+      File.write(lockfile, current_lockfile)
+      output, status = Bundler.with_original_env do
+        Open3.capture2e("bundle", "lock", "--gemfile", gemfile, "--lockfile", lockfile)
+      end
+
+      assert_predicate status, :success?, output
+      File.read(lockfile)
     end
 
     msg = "Please update #{gemfile}'s lock file with `BUNDLE_GEMFILE=#{gemfile} bundle install` and commit the result"
@@ -28,6 +38,6 @@ class GemfilesTest < Minitest::Test
   private
 
     def strip_bundled_with(lockfile)
-      lockfile.gsub("\r\n", "\n").sub(/\n?BUNDLED WITH\n.*\z/m, "").strip
+      lockfile.gsub("\r\n", "\n").sub(/^BUNDLED WITH\n.*\z/m, "").strip
     end
 end
