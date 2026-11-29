@@ -5,6 +5,8 @@ require 'rails/generators/rails/scaffold_controller/scaffold_controller_generato
 module Rails
   module Generators
     class InheritedResourcesControllerGenerator < ScaffoldControllerGenerator
+      class_option :singleton, type: :boolean, default: false, desc: "Generate a singleton resource controller"
+
       def self.source_root
         @source_root ||= File.expand_path("templates", File.dirname(__FILE__))
       end
