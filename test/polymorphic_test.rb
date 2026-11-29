@@ -263,6 +263,7 @@ class PolymorphicMissingParentTest < ActionController::TestCase
     error = assert_raises(ScriptError) { get :index, params: { album_id: '37' } }
 
     assert_match(/Could not find param for polymorphic association/, error.message)
+    assert_match(/The request parameters are \[.*"album_id".*\]/, error.message)
     assert_match(/\[:photographer, :task\]/, error.message)
   end
 end

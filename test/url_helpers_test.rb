@@ -180,34 +180,53 @@ class UrlHelpersTest < ActiveSupport::TestCase
     controller.expects(route)
   end
 
-  def test_url_helpers_on_simple_inherited_resource # rubocop:disable Minitest/NoAssertions
+  def test_url_helpers_on_simple_inherited_resource
     controller = HousesController.new
     controller.instance_variable_set(:@house, :house)
 
     [:url, :path].each do |path_or_url|
-      controller.expects("houses_#{path_or_url}").with({}).once
-      controller.send(:"collection_#{path_or_url}")
+      controller.expects("houses_#{path_or_url}").with({}).returns('collection location')
 
-      controller.expects("house_#{path_or_url}").with(:house, {}).once
-      controller.send(:"resource_#{path_or_url}")
+      assert_equal 'collection location', controller.send(:"collection_#{path_or_url}")
 
-      controller.expects("new_house_#{path_or_url}").with({}).once
-      controller.send(:"new_resource_#{path_or_url}")
+      controller.expects("house_#{path_or_url}").with(:house, {}).returns('resource location')
 
-      controller.expects("edit_house_#{path_or_url}").with(:house, {}).once
-      controller.send(:"edit_resource_#{path_or_url}")
+      assert_equal 'resource location', controller.send(:"resource_#{path_or_url}")
 
-      # With arg
-      controller.expects("house_#{path_or_url}").with(:arg, {}).once
-      controller.send(:"resource_#{path_or_url}", :arg)
+      controller.expects("new_house_#{path_or_url}").with({}).returns('new resource location')
 
-      controller.expects("house_#{path_or_url}").with(:arg, {}).once
-      controller.send(:"resource_#{path_or_url}", :arg)
+      assert_equal 'new resource location', controller.send(:"new_resource_#{path_or_url}")
 
-      # With options
-      controller.expects("house_#{path_or_url}").with(:arg, { page: 1 }).once
-      controller.send(:"resource_#{path_or_url}", :arg, page: 1)
+      controller.expects("edit_house_#{path_or_url}").with(:house, {}).returns('edit resource location')
+
+      assert_equal 'edit resource location', controller.send(:"edit_resource_#{path_or_url}")
+
+      controller.expects("house_#{path_or_url}").with(:arg, {}).returns('explicit resource location')
+
+      assert_equal 'explicit resource location', controller.send(:"resource_#{path_or_url}", :arg)
+
+      controller.expects("house_#{path_or_url}").with(:arg, { page: 1 }).returns('location with options')
+
+      assert_equal 'location with options', controller.send(:"resource_#{path_or_url}", :arg, page: 1)
     end
+  end
+
+  def test_nested_helpers_return_paths_and_urls_from_rails_routes
+    controller = table_route_controller(shallow: false)
+
+    assert_equal '/houses/11/tables', controller.send(:collection_path)
+    assert_equal '/houses/11/tables/new', controller.send(:new_resource_path)
+    assert_equal 'http://example.test/houses/11/tables/22', controller.send(:resource_url)
+    assert_equal '/houses/11/tables/22/edit', controller.send(:edit_resource_path)
+  end
+
+  def test_shallow_helpers_keep_the_parent_only_for_collection_and_new_routes
+    controller = table_route_controller(shallow: true)
+
+    assert_equal '/houses/11/tables', controller.send(:collection_path)
+    assert_equal '/houses/11/tables/new', controller.send(:new_resource_path)
+    assert_equal 'http://example.test/tables/22', controller.send(:resource_url)
+    assert_equal '/tables/22/edit', controller.send(:edit_resource_path)
   end
 
   def test_url_helpers_on_simple_inherited_resource_using_uncountable # rubocop:disable Minitest/NoAssertions
@@ -987,4 +1006,22 @@ class UrlHelpersTest < ActiveSupport::TestCase
       controller.send(:"collection_#{path_or_url}", parameters)
     end
   end
+
+  private
+
+    def table_route_controller(shallow:)
+      routes = ActionDispatch::Routing::RouteSet.new
+      routes.draw do
+        resources :houses do
+          resources :tables, shallow: shallow
+        end
+      end
+
+      controller = build_controller('TablesController') { belongs_to :house, shallow: shallow }.new
+      controller.extend(routes.url_helpers)
+      controller.stubs(:url_options).returns(host: 'example.test')
+      controller.instance_variable_set(:@house, '11')
+      controller.instance_variable_set(:@table, '22')
+      controller
+    end
 end

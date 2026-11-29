@@ -349,11 +349,15 @@ class DestroyActionBaseTest < ActionController::TestCase
     assert_equal 'User was successfully destroyed.', flash[:notice]
   end
 
-  def test_show_flash_message_when_user_cannot_be_deleted
-    User.stubs(:find).returns(mock_user(destroy: false, errors: { fail: true }))
+  def test_failed_destroy_redirects_to_collection_and_sets_alert
+    User.expects(:find).with('42').returns(mock_user(destroy: false, errors: { base: ['has active subscriptions'] }))
+    @controller.expects(:collection_url).returns('http://test.host/users')
     delete :destroy, params: { id: '42' }
 
+    assert_response :see_other
+    assert_redirected_to 'http://test.host/users'
     assert_equal 'User could not be destroyed.', flash[:alert]
+    assert_nil flash[:notice]
   end
 
   def test_show_flash_message_with_javascript_request_when_user_cannot_be_deleted
@@ -373,7 +377,7 @@ class DestroyActionBaseTest < ActionController::TestCase
     assert_redirected_to 'http://test.host/'
   end
 
-  def test_redirects_to_the_resource_if_cannot_be_destroyed
+  def test_redirects_to_collection_when_destroy_returns_false_without_model_errors
     User.stubs(:find).returns(mock_user(destroy: false))
     @controller.expects(:collection_url).returns('http://test.host/')
     delete :destroy, params: { id: '42' }
