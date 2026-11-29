@@ -4,8 +4,9 @@ if ENV.fetch('COVERAGE', false)
   require 'simplecov-cobertura'
   SimpleCov.start do
     enable_coverage :branch
-    minimum_coverage 98
-    maximum_coverage_drop 0.2
+    cover 'app/**/*.rb', 'lib/**/*.rb'
+    minimum_coverage line: 98, branch: 98
+    maximum_coverage_drop line: 0.2
     formatter SimpleCov::Formatter::CoberturaFormatter
   end
 end

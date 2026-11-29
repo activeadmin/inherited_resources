@@ -175,6 +175,19 @@ class DefaultsClassMethodTest < ActiveSupport::TestCase
     refute_includes @controller_class.action_methods, 'index'
   end
 
+  def test_subclass_copies_configuration_without_copying_scalar_values
+    configuration = @controller_class.resources_configuration
+    configuration[:metadata] = :value
+    configuration[:extensions] = [:example]
+
+    subclass_configuration = Class.new(@controller_class).resources_configuration
+
+    assert_equal :value, subclass_configuration[:metadata]
+    assert_equal [:example], subclass_configuration[:extensions]
+    refute_same configuration[:extensions], subclass_configuration[:extensions]
+    refute_same configuration[:self], subclass_configuration[:self]
+  end
+
   def test_url_helpers_are_recreated_when_defaults_change # rubocop:disable Minitest/NoAssertions
     @controller_class.expects(:create_resources_url_helpers!).returns(true).once
     @controller_class.send(:defaults, instance_name: 'string', collection_name: 'strings')
