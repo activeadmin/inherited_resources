@@ -16,11 +16,6 @@ class Address
   extend ActiveModel::Naming
 end
 
-ActiveSupport::Inflector.inflections do |inflect|
-  inflect.singular "address", "address"
-  inflect.plural   "address", "addresses"
-end
-
 class VenueController < InheritedResources::Base
   defaults singleton: true
   belongs_to :party

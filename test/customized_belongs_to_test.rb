@@ -31,6 +31,14 @@ class CustomizedBelongsToTest < ActionController::TestCase
     clear_routes
   end
 
+  def test_parent_type_is_the_parent_model_name
+    Professor.stubs(:scoped).returns([])
+    mock_school.stubs(:class).returns(GreatSchool)
+    get :index, params: { school_title: 'nice' }
+
+    assert_equal :great_school, @controller.send(:parent_type)
+  end
+
   def test_expose_the_requested_school_with_chosen_instance_variable_on_index
     Professor.stubs(:scoped).returns([mock_professor])
     get :index, params: { school_title: 'nice' }

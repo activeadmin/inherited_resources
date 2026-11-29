@@ -29,14 +29,6 @@ class BelongsToTest < ActionController::TestCase
     clear_routes
   end
 
-  def test_parent_type_is_the_parent_model_name
-    Comment.stubs(:scoped).returns([])
-    mock_article.stubs(:class).returns(Article)
-    get :index, params: { article_id: '37' }
-
-    assert_equal :article, @controller.send(:parent_type)
-  end
-
   def test_expose_all_comments_as_instance_variable_on_index
     Comment.expects(:scoped).returns([mock_comment])
     get :index, params: { article_id: '37' }

@@ -39,8 +39,8 @@ class MultipleNestedOptionalTest < ActionController::TestCase
   # INDEX
   def test_expose_all_projects_as_instance_variable_with_mentor
     Mentor.expects(:find).with('37').returns(mock_mentor)
-    mock_mentor.expects(:projects).returns(Project)
-    Project.expects(:scoped).returns([mock_project])
+    mock_mentor.expects(:projects).returns(projects_relation)
+    projects_relation.expects(:scoped).returns([mock_project])
     get :index, params: { mentor_id: '37' }
 
     assert_equal mock_mentor, assigns(:mentor)
@@ -49,8 +49,8 @@ class MultipleNestedOptionalTest < ActionController::TestCase
 
   def test_expose_all_projects_as_instance_variable_with_supervisor
     Supervisor.expects(:find).with('38').returns(mock_supervisor)
-    mock_supervisor.expects(:projects).returns(Project)
-    Project.expects(:scoped).returns([mock_project])
+    mock_supervisor.expects(:projects).returns(projects_relation)
+    projects_relation.expects(:scoped).returns([mock_project])
     get :index, params: { supervisor_id: '38' }
 
     assert_equal mock_supervisor, assigns(:supervisor)
@@ -59,8 +59,8 @@ class MultipleNestedOptionalTest < ActionController::TestCase
 
   def test_expose_all_projects_as_instance_variable_with_contractor
     Contractor.expects(:find).with('666').returns(mock_contractor)
-    mock_contractor.expects(:projects).returns(Project)
-    Project.expects(:scoped).returns([mock_project])
+    mock_contractor.expects(:projects).returns(projects_relation)
+    projects_relation.expects(:scoped).returns([mock_project])
     get :index, params: { contractor_id: '666' }
 
     assert_equal mock_contractor, assigns(:contractor)
@@ -69,10 +69,10 @@ class MultipleNestedOptionalTest < ActionController::TestCase
 
   def test_expose_all_projects_as_instance_variable_with_supervisor_and_contractor
     Supervisor.expects(:find).with('37').returns(mock_supervisor)
-    mock_supervisor.expects(:contractors).returns(Contractor)
-    Contractor.expects(:find).with('42').returns(mock_contractor)
-    mock_contractor.expects(:projects).returns(Project)
-    Project.expects(:scoped).returns([mock_project])
+    mock_supervisor.expects(:contractors).returns(contractors_relation)
+    contractors_relation.expects(:find).with('42').returns(mock_contractor)
+    mock_contractor.expects(:projects).returns(projects_relation)
+    projects_relation.expects(:scoped).returns([mock_project])
     get :index, params: { supervisor_id: '37', contractor_id: '42' }
 
     assert_equal mock_supervisor, assigns(:supervisor)
@@ -90,8 +90,8 @@ class MultipleNestedOptionalTest < ActionController::TestCase
   # SHOW
   def test_expose_the_requested_project_with_mentor
     Mentor.expects(:find).with('37').returns(mock_mentor)
-    mock_mentor.expects(:projects).returns(Project)
-    Project.expects(:find).with('42').returns(mock_project)
+    mock_mentor.expects(:projects).returns(projects_relation)
+    projects_relation.expects(:find).with('42').returns(mock_project)
     get :show, params: { id: '42', mentor_id: '37' }
 
     assert_equal mock_mentor, assigns(:mentor)
@@ -100,8 +100,8 @@ class MultipleNestedOptionalTest < ActionController::TestCase
 
   def test_expose_the_requested_project_with_supervisor
     Supervisor.expects(:find).with('37').returns(mock_supervisor)
-    mock_supervisor.expects(:projects).returns(Project)
-    Project.expects(:find).with('42').returns(mock_project)
+    mock_supervisor.expects(:projects).returns(projects_relation)
+    projects_relation.expects(:find).with('42').returns(mock_project)
     get :show, params: { id: '42', supervisor_id: '37' }
 
     assert_equal mock_supervisor, assigns(:supervisor)
@@ -110,8 +110,8 @@ class MultipleNestedOptionalTest < ActionController::TestCase
 
   def test_expose_the_requested_project_with_contractor
     Contractor.expects(:find).with('37').returns(mock_contractor)
-    mock_contractor.expects(:projects).returns(Project)
-    Project.expects(:find).with('42').returns(mock_project)
+    mock_contractor.expects(:projects).returns(projects_relation)
+    projects_relation.expects(:find).with('42').returns(mock_project)
     get :show, params: { id: '42', contractor_id: '37' }
 
     assert_equal mock_contractor, assigns(:contractor)
@@ -120,10 +120,10 @@ class MultipleNestedOptionalTest < ActionController::TestCase
 
   def test_expose_the_requested_project_with_supervisor_and_contractor
     Supervisor.expects(:find).with('37').returns(mock_supervisor)
-    mock_supervisor.expects(:contractors).returns(Contractor)
-    Contractor.expects(:find).with('42').returns(mock_contractor)
-    mock_contractor.expects(:projects).returns(Project)
-    Project.expects(:find).with('13').returns(mock_project)
+    mock_supervisor.expects(:contractors).returns(contractors_relation)
+    contractors_relation.expects(:find).with('42').returns(mock_contractor)
+    mock_contractor.expects(:projects).returns(projects_relation)
+    projects_relation.expects(:find).with('13').returns(mock_project)
     get :show, params: { id: '13', supervisor_id: '37', contractor_id: '42' }
 
     assert_equal mock_supervisor, assigns(:supervisor)
@@ -141,8 +141,8 @@ class MultipleNestedOptionalTest < ActionController::TestCase
   # NEW
   def test_expose_a_new_project_with_mentor
     Mentor.expects(:find).with('37').returns(mock_mentor)
-    mock_mentor.expects(:projects).returns(Project)
-    Project.expects(:build).returns(mock_project)
+    mock_mentor.expects(:projects).returns(projects_relation)
+    projects_relation.expects(:build).returns(mock_project)
     get :new, params: { mentor_id: '37' }
 
     assert_equal mock_mentor, assigns(:mentor)
@@ -151,8 +151,8 @@ class MultipleNestedOptionalTest < ActionController::TestCase
 
   def test_expose_a_new_project_with_supervisor
     Supervisor.expects(:find).with('37').returns(mock_supervisor)
-    mock_supervisor.expects(:projects).returns(Project)
-    Project.expects(:build).returns(mock_project)
+    mock_supervisor.expects(:projects).returns(projects_relation)
+    projects_relation.expects(:build).returns(mock_project)
     get :new, params: { supervisor_id: '37' }
 
     assert_equal mock_supervisor, assigns(:supervisor)
@@ -161,8 +161,8 @@ class MultipleNestedOptionalTest < ActionController::TestCase
 
   def test_expose_a_new_project_with_contractor
     Contractor.expects(:find).with('37').returns(mock_contractor)
-    mock_contractor.expects(:projects).returns(Project)
-    Project.expects(:build).returns(mock_project)
+    mock_contractor.expects(:projects).returns(projects_relation)
+    projects_relation.expects(:build).returns(mock_project)
     get :new, params: { contractor_id: '37' }
 
     assert_equal mock_contractor, assigns(:contractor)
@@ -171,10 +171,10 @@ class MultipleNestedOptionalTest < ActionController::TestCase
 
   def test_expose_a_new_project_with_supervisor_and_contractor
     Supervisor.expects(:find).with('37').returns(mock_supervisor)
-    mock_supervisor.expects(:contractors).returns(Contractor)
-    Contractor.expects(:find).with('42').returns(mock_contractor)
-    mock_contractor.expects(:projects).returns(Project)
-    Project.expects(:build).returns(mock_project)
+    mock_supervisor.expects(:contractors).returns(contractors_relation)
+    contractors_relation.expects(:find).with('42').returns(mock_contractor)
+    mock_contractor.expects(:projects).returns(projects_relation)
+    projects_relation.expects(:build).returns(mock_project)
     get :new, params: { supervisor_id: '37', contractor_id: '42' }
 
     assert_equal mock_supervisor, assigns(:supervisor)
@@ -192,8 +192,8 @@ class MultipleNestedOptionalTest < ActionController::TestCase
   # EDIT
   def test_expose_the_requested_project_for_edition_with_mentor
     Mentor.expects(:find).with('37').returns(mock_mentor)
-    mock_mentor.expects(:projects).returns(Project)
-    Project.expects(:find).with('42').returns(mock_project)
+    mock_mentor.expects(:projects).returns(projects_relation)
+    projects_relation.expects(:find).with('42').returns(mock_project)
     get :edit, params: { id: '42', mentor_id: '37' }
 
     assert_equal mock_mentor, assigns(:mentor)
@@ -202,8 +202,8 @@ class MultipleNestedOptionalTest < ActionController::TestCase
 
   def test_expose_the_requested_project_for_edition_with_supervisor
     Supervisor.expects(:find).with('37').returns(mock_supervisor)
-    mock_supervisor.expects(:projects).returns(Project)
-    Project.expects(:find).with('42').returns(mock_project)
+    mock_supervisor.expects(:projects).returns(projects_relation)
+    projects_relation.expects(:find).with('42').returns(mock_project)
     get :edit, params: { id: '42', supervisor_id: '37' }
 
     assert_equal mock_supervisor, assigns(:supervisor)
@@ -212,8 +212,8 @@ class MultipleNestedOptionalTest < ActionController::TestCase
 
   def test_expose_the_requested_project_for_edition_with_contractor
     Contractor.expects(:find).with('37').returns(mock_contractor)
-    mock_contractor.expects(:projects).returns(Project)
-    Project.expects(:find).with('42').returns(mock_project)
+    mock_contractor.expects(:projects).returns(projects_relation)
+    projects_relation.expects(:find).with('42').returns(mock_project)
     get :edit, params: { id: '42', contractor_id: '37' }
 
     assert_equal mock_contractor, assigns(:contractor)
@@ -222,10 +222,10 @@ class MultipleNestedOptionalTest < ActionController::TestCase
 
   def test_expose_the_requested_project_for_edition_with_supervisor_and_contractor
     Supervisor.expects(:find).with('37').returns(mock_supervisor)
-    mock_supervisor.expects(:contractors).returns(Contractor)
-    Contractor.expects(:find).with('42').returns(mock_contractor)
-    mock_contractor.expects(:projects).returns(Project)
-    Project.expects(:find).with('13').returns(mock_project)
+    mock_supervisor.expects(:contractors).returns(contractors_relation)
+    contractors_relation.expects(:find).with('42').returns(mock_contractor)
+    mock_contractor.expects(:projects).returns(projects_relation)
+    projects_relation.expects(:find).with('13').returns(mock_project)
     get :edit, params: { id: '13', supervisor_id: '37', contractor_id: '42' }
 
     assert_equal mock_supervisor, assigns(:supervisor)
@@ -243,8 +243,8 @@ class MultipleNestedOptionalTest < ActionController::TestCase
   # CREATE
   def test_expose_a_newly_created_project_with_mentor
     Mentor.expects(:find).with('37').returns(mock_mentor)
-    mock_mentor.expects(:projects).returns(Project)
-    Project.expects(:build).with(build_parameters({ 'these' => 'params' })).returns(mock_project(save: true))
+    mock_mentor.expects(:projects).returns(projects_relation)
+    projects_relation.expects(:build).with(build_parameters({ 'these' => 'params' })).returns(mock_project(save: true))
     post :create, params: { mentor_id: '37', project: { these: 'params' } }
 
     assert_equal mock_mentor, assigns(:mentor)
@@ -253,8 +253,8 @@ class MultipleNestedOptionalTest < ActionController::TestCase
 
   def test_expose_a_newly_created_project_with_supervisor
     Supervisor.expects(:find).with('37').returns(mock_supervisor)
-    mock_supervisor.expects(:projects).returns(Project)
-    Project.expects(:build).with(build_parameters({ 'these' => 'params' })).returns(mock_project(save: true))
+    mock_supervisor.expects(:projects).returns(projects_relation)
+    projects_relation.expects(:build).with(build_parameters({ 'these' => 'params' })).returns(mock_project(save: true))
     post :create, params: { supervisor_id: '37', project: { these: 'params' } }
 
     assert_equal mock_supervisor, assigns(:supervisor)
@@ -263,8 +263,8 @@ class MultipleNestedOptionalTest < ActionController::TestCase
 
   def test_expose_a_newly_created_project_with_contractor
     Contractor.expects(:find).with('37').returns(mock_contractor)
-    mock_contractor.expects(:projects).returns(Project)
-    Project.expects(:build).with(build_parameters({ 'these' => 'params' })).returns(mock_project(save: true))
+    mock_contractor.expects(:projects).returns(projects_relation)
+    projects_relation.expects(:build).with(build_parameters({ 'these' => 'params' })).returns(mock_project(save: true))
     post :create, params: { contractor_id: '37', project: { these: 'params' } }
 
     assert_equal mock_contractor, assigns(:contractor)
@@ -273,10 +273,10 @@ class MultipleNestedOptionalTest < ActionController::TestCase
 
   def test_expose_a_newly_created_project_with_supervisor_and_contractor
     Supervisor.expects(:find).with('37').returns(mock_supervisor)
-    mock_supervisor.expects(:contractors).returns(Contractor)
-    Contractor.expects(:find).with('42').returns(mock_contractor)
-    mock_contractor.expects(:projects).returns(Project)
-    Project.expects(:build).with(build_parameters({ 'these' => 'params' })).returns(mock_project(save: true))
+    mock_supervisor.expects(:contractors).returns(contractors_relation)
+    contractors_relation.expects(:find).with('42').returns(mock_contractor)
+    mock_contractor.expects(:projects).returns(projects_relation)
+    projects_relation.expects(:build).with(build_parameters({ 'these' => 'params' })).returns(mock_project(save: true))
     post :create, params: { supervisor_id: '37', contractor_id: '42', project: { these: 'params' } }
 
     assert_equal mock_supervisor, assigns(:supervisor)
@@ -294,8 +294,8 @@ class MultipleNestedOptionalTest < ActionController::TestCase
   # UPDATE
   def test_update_the_requested_project_with_mentor
     Mentor.expects(:find).with('37').returns(mock_mentor)
-    mock_mentor.expects(:projects).returns(Project)
-    Project.expects(:find).with('42').returns(mock_project)
+    mock_mentor.expects(:projects).returns(projects_relation)
+    projects_relation.expects(:find).with('42').returns(mock_project)
     mock_project.expects(:update).with(build_parameters({ 'these' => 'params' })).returns(true)
     put :update, params: { id: '42', mentor_id: '37', project: { these: 'params' } }
 
@@ -305,8 +305,8 @@ class MultipleNestedOptionalTest < ActionController::TestCase
 
   def test_update_the_requested_project_with_supervisor
     Supervisor.expects(:find).with('37').returns(mock_supervisor)
-    mock_supervisor.expects(:projects).returns(Project)
-    Project.expects(:find).with('42').returns(mock_project)
+    mock_supervisor.expects(:projects).returns(projects_relation)
+    projects_relation.expects(:find).with('42').returns(mock_project)
     mock_project.expects(:update).with(build_parameters({ 'these' => 'params' })).returns(true)
     put :update, params: { id: '42', supervisor_id: '37', project: { these: 'params' } }
 
@@ -316,8 +316,8 @@ class MultipleNestedOptionalTest < ActionController::TestCase
 
   def test_update_the_requested_project_with_contractor
     Contractor.expects(:find).with('37').returns(mock_contractor)
-    mock_contractor.expects(:projects).returns(Project)
-    Project.expects(:find).with('42').returns(mock_project)
+    mock_contractor.expects(:projects).returns(projects_relation)
+    projects_relation.expects(:find).with('42').returns(mock_project)
     mock_project.expects(:update).with(build_parameters({ 'these' => 'params' })).returns(true)
     put :update, params: { id: '42', contractor_id: '37', project: { these: 'params' } }
 
@@ -327,10 +327,10 @@ class MultipleNestedOptionalTest < ActionController::TestCase
 
   def test_update_the_requested_project_with_supervisor_and_contractor
     Supervisor.expects(:find).with('37').returns(mock_supervisor)
-    mock_supervisor.expects(:contractors).returns(Contractor)
-    Contractor.expects(:find).with('13').returns(mock_contractor)
-    mock_contractor.expects(:projects).returns(Project)
-    Project.expects(:find).with('42').returns(mock_project)
+    mock_supervisor.expects(:contractors).returns(contractors_relation)
+    contractors_relation.expects(:find).with('13').returns(mock_contractor)
+    mock_contractor.expects(:projects).returns(projects_relation)
+    projects_relation.expects(:find).with('42').returns(mock_project)
     mock_project.expects(:update).with(build_parameters({ 'these' => 'params' })).returns(true)
     put :update, params: { id: '42', supervisor_id: '37', contractor_id: '13', project: { these: 'params' } }
 
@@ -342,8 +342,8 @@ class MultipleNestedOptionalTest < ActionController::TestCase
   # DESTROY
   def test_the_requested_project_is_destroyed_with_mentor
     Mentor.expects(:find).with('37').returns(mock_mentor)
-    mock_mentor.expects(:projects).returns(Project)
-    Project.expects(:find).with('42').returns(mock_project)
+    mock_mentor.expects(:projects).returns(projects_relation)
+    projects_relation.expects(:find).with('42').returns(mock_project)
     mock_project.expects(:destroy).returns(true)
 
     delete :destroy, params: { id: '42', mentor_id: '37' }
@@ -354,8 +354,8 @@ class MultipleNestedOptionalTest < ActionController::TestCase
 
   def test_the_requested_project_is_destroyed_with_supervisor
     Supervisor.expects(:find).with('37').returns(mock_supervisor)
-    mock_supervisor.expects(:projects).returns(Project)
-    Project.expects(:find).with('42').returns(mock_project)
+    mock_supervisor.expects(:projects).returns(projects_relation)
+    projects_relation.expects(:find).with('42').returns(mock_project)
     mock_project.expects(:destroy).returns(true)
 
     delete :destroy, params: { id: '42', supervisor_id: '37' }
@@ -366,8 +366,8 @@ class MultipleNestedOptionalTest < ActionController::TestCase
 
   def test_the_requested_project_is_destroyed_with_contractor
     Contractor.expects(:find).with('37').returns(mock_contractor)
-    mock_contractor.expects(:projects).returns(Project)
-    Project.expects(:find).with('42').returns(mock_project)
+    mock_contractor.expects(:projects).returns(projects_relation)
+    projects_relation.expects(:find).with('42').returns(mock_project)
     mock_project.expects(:destroy).returns(true)
 
     delete :destroy, params: { id: '42', contractor_id: '37' }
@@ -378,10 +378,10 @@ class MultipleNestedOptionalTest < ActionController::TestCase
 
   def test_the_requested_project_is_destroyed_with_supervisor_and_contractor
     Supervisor.expects(:find).with('37').returns(mock_supervisor)
-    mock_supervisor.expects(:contractors).returns(Contractor)
-    Contractor.expects(:find).with('13').returns(mock_contractor)
-    mock_contractor.expects(:projects).returns(Project)
-    Project.expects(:find).with('42').returns(mock_project)
+    mock_supervisor.expects(:contractors).returns(contractors_relation)
+    contractors_relation.expects(:find).with('13').returns(mock_contractor)
+    mock_contractor.expects(:projects).returns(projects_relation)
+    projects_relation.expects(:find).with('42').returns(mock_project)
     mock_project.expects(:destroy).returns(true)
 
     delete :destroy, params: { id: '42', supervisor_id: '37', contractor_id: '13' }
@@ -401,6 +401,14 @@ class MultipleNestedOptionalTest < ActionController::TestCase
   end
 
   protected
+
+    def projects_relation
+      @projects_relation ||= mock('parent projects')
+    end
+
+    def contractors_relation
+      @contractors_relation ||= mock('supervisor contractors')
+    end
 
     def mock_supervisor(stubs={})
       @mock_supervisor ||= mock(stubs)
