@@ -28,10 +28,6 @@ class SingletonTest < ActionController::TestCase
     end
   end
 
-  def teardown
-    clear_routes
-  end
-
   def test_expose_the_requested_manager_on_show
     Store.expects(:find).with('37').returns(mock_store)
     mock_store.expects(:manager).returns(mock_manager)

@@ -47,10 +47,6 @@ module CarTestHelper
     @controller.stubs(:car_url).returns("/")
   end
 
-  def teardown
-    clear_routes
-  end
-
   protected
 
     def new_request

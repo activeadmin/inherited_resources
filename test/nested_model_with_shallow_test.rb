@@ -50,10 +50,6 @@ class NestedModelWithShallowTest < ActionController::TestCase
     mock_speciality.expects(:groups).returns(Plan::Group)
   end
 
-  def teardown
-    clear_routes
-  end
-
   def test_assigns_subfaculty_and_speciality_and_group_on_edit
     should_find_parents
     get :edit, params: { id: 'forty_two' }
@@ -119,10 +115,6 @@ class TwoNestedModelWithShallowTest < ActionController::TestCase
     Subfaculty.expects(:find).with('13').returns(mock_subfaculty)
     mock_subfaculty.expects(:specialities).returns(Speciality)
     mock_speciality.expects(:groups).returns(Plan::Group)
-  end
-
-  def teardown
-    clear_routes
   end
 
   def test_assigns_subfaculty_and_speciality_and_group_on_new

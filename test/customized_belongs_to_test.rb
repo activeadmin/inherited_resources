@@ -27,10 +27,6 @@ class CustomizedBelongsToTest < ActionController::TestCase
     @controller.stubs(:collection_url).returns('/')
   end
 
-  def teardown
-    clear_routes
-  end
-
   def test_parent_type_is_the_parent_model_name
     Professor.stubs(:scoped).returns([])
     mock_school.stubs(:class).returns(GreatSchool)

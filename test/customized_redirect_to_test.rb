@@ -20,10 +20,6 @@ class RedirectToIndexWithoutShowTest < ActionController::TestCase
     end
   end
 
-  def teardown
-    clear_routes
-  end
-
   def test_redirect_index_url_after_create
     Post.stubs(:new).returns(mock_machine(save: true))
 

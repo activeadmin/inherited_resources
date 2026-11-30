@@ -177,6 +177,8 @@ end
 # Create a TestHelper module with some helpers
 class UrlHelpersTest < ActiveSupport::TestCase
   def mock_polymorphic(controller, route)
+    @polymorphic_routes ||= ActionDispatch::Routing::RouteSet.new
+    controller.extend(@polymorphic_routes.url_helpers)
     controller.expects(route)
   end
 

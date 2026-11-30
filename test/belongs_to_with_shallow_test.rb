@@ -27,10 +27,6 @@ class BelongsToWithShallowTest < ActionController::TestCase
     @controller.stubs(:collection_url).returns('/')
   end
 
-  def teardown
-    clear_routes
-  end
-
   def test_expose_all_tags_as_instance_variable_on_index
     Tag.expects(:scoped).returns([mock_tag])
     get :index, params: { blog_id: 'thirty_seven' }

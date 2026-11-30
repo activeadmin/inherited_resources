@@ -24,10 +24,6 @@ class StrongParametersTest < ActionController::TestCase
     end
   end
 
-  def teardown
-    clear_routes
-  end
-
   def test_permitted_params_from_new # rubocop:disable Minitest/NoAssertions
     Widget.expects(:new).with({ permitted: 'param' })
     get :new, params: { widget: { permitted: 'param', prohibited: 'param' } }
@@ -75,10 +71,6 @@ class StrongParametersWithoutPermittedParamsTest < ActionController::TestCase
     end
   end
 
-  def teardown
-    clear_routes
-  end
-
   def test_permitted_params_from_new # rubocop:disable Minitest/NoAssertions
     Widget.expects(:new).with({ permitted: 'param' })
     get :new, params: { widget: { permitted: 'param', prohibited: 'param' } }
@@ -117,10 +109,6 @@ class StrongParametersIntegrationTest < ActionController::TestCase
       end
       private :widget_params
     end
-  end
-
-  def teardown
-    clear_routes
   end
 
   def test_permitted_empty_params_from_new # rubocop:disable Minitest/NoAssertions

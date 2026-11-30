@@ -32,10 +32,6 @@ class NestedBelongsToWithShallowTest < ActionController::TestCase
     @controller.stubs(:collection_url).returns('/')
   end
 
-  def teardown
-    clear_routes
-  end
-
   def test_assigns_dresser_and_shelf_and_plate_on_index
     Shelf.expects(:find).with('37').twice.returns(mock_shelf)
     Plate.expects(:scoped).returns([mock_plate])

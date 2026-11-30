@@ -74,10 +74,6 @@ class ActionsClassMethodTest < ActionController::TestCase
     end
   end
 
-  def teardown
-    clear_routes
-  end
-
   def test_cannot_render_actions
     assert_raise AbstractController::ActionNotFound do
       get :new

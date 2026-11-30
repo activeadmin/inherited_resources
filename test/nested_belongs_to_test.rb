@@ -33,10 +33,6 @@ class NestedBelongsToTest < ActionController::TestCase
     @controller.stubs(:collection_url).returns('/')
   end
 
-  def teardown
-    clear_routes
-  end
-
   def test_assigns_country_and_state_and_city_on_index
     City.expects(:scoped).returns([mock_city])
     get :index, params: { state_id: '37', country_id: '13' }

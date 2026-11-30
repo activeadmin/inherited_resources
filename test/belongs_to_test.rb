@@ -25,10 +25,6 @@ class BelongsToTest < ActionController::TestCase
     mock_article.expects(:comments).returns(Comment)
   end
 
-  def teardown
-    clear_routes
-  end
-
   def test_expose_all_comments_as_instance_variable_on_index
     Comment.expects(:scoped).returns([mock_comment])
     get :index, params: { article_id: '37' }
@@ -136,10 +132,6 @@ class BelongsToWithRedirectsTest < ActionController::TestCase
 
     Article.expects(:find).with('37').returns(mock_article)
     mock_article.expects(:replies).returns(Reply)
-  end
-
-  def teardown
-    clear_routes
   end
 
   def test_redirect_to_the_article_on_create_if_show_and_index_undefined

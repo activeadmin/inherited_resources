@@ -28,10 +28,6 @@ class OptionalTest < ActionController::TestCase
     @controller.stubs(:resource_url).returns('/')
   end
 
-  def teardown
-    clear_routes
-  end
-
   def test_expose_all_products_as_instance_variable_with_category
     Category.expects(:find).with('37').returns(mock_category)
     mock_category.expects(:products).returns(Product)

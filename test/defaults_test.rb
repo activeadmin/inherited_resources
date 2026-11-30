@@ -26,10 +26,6 @@ class DefaultsTest < ActionController::TestCase
     end
   end
 
-  def teardown
-    clear_routes
-  end
-
   def test_expose_all_painters_as_instance_variable
     Malarz.expects(:scoped).returns([mock_painter])
     get :index
@@ -123,10 +119,6 @@ class DefaultsNamespaceTest < ActionController::TestCase
         resources :lecturers
       end
     end
-  end
-
-  def teardown
-    clear_routes
   end
 
   def test_expose_all_lecturers_as_instance_variable

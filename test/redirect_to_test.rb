@@ -36,10 +36,6 @@ class RedirectToWithBlockTest < ActionController::TestCase
     end
   end
 
-  def teardown
-    clear_routes
-  end
-
   def test_redirect_to_the_given_url_on_create
     Machine.stubs(:new).returns(mock_machine(save: true))
     post :create

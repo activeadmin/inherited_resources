@@ -39,10 +39,6 @@ class BeginOfAssociationChainTest < ActionController::TestCase
     @controller.current_user = mock()
   end
 
-  def teardown
-    clear_routes
-  end
-
   def test_begin_of_association_chain_is_called_on_index
     @controller.current_user.expects(:pets).returns(Pet)
     Pet.expects(:all).returns(mock_pet)
@@ -115,10 +111,6 @@ class AssociationChainTest < ActionController::TestCase
     end
 
     @controller.stubs(:collection_url).returns('/')
-  end
-
-  def teardown
-    clear_routes
   end
 
   def test_parent_is_added_to_association_chain

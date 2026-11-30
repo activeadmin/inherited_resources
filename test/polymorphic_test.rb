@@ -47,10 +47,6 @@ class PolymorphicFactoriesTest < ActionController::TestCase
     @controller.stubs(:collection_url).returns('/')
   end
 
-  def teardown
-    clear_routes
-  end
-
   def test_expose_all_employees_as_instance_variable_on_index
     Employee.expects(:scoped).returns([mock_employee])
     get :index, params: { factory_id: '37' }
@@ -154,10 +150,6 @@ class PolymorphicCompanyTest < ActionController::TestCase
     @controller.stubs(:collection_url).returns('/')
   end
 
-  def teardown
-    clear_routes
-  end
-
   def test_expose_all_employees_as_instance_variable_on_index
     Employee.expects(:scoped).returns([mock_employee])
     get :index, params: { company_id: '37' }
@@ -255,10 +247,6 @@ class PolymorphicMissingParentTest < ActionController::TestCase
     end
   end
 
-  def teardown
-    clear_routes
-  end
-
   def test_raises_when_no_polymorphic_parent_param_is_given
     error = assert_raises(ScriptError) { get :index, params: { album_id: '37' } }
 
@@ -277,10 +265,6 @@ class PolymorphicPhotosTest < ActionController::TestCase
     end
 
     Photographer.expects(:find).with('37').returns(mock_photographer)
-  end
-
-  def teardown
-    clear_routes
   end
 
   def test_parent_as_instance_variable_on_index_when_method_overwritten

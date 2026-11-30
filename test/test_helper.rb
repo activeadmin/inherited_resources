@@ -15,6 +15,7 @@ end
 
 require 'minitest/autorun'
 require 'mocha/minitest'
+
 require "active_model"
 require "action_controller"
 
@@ -24,31 +25,28 @@ Rails::Controller::Testing.install
 I18n.load_path += [File.join(__dir__, 'locales/en.yml')]
 
 class ApplicationController < ActionController::Base
+  self.view_paths = File.join(__dir__, 'views')
 end
 
 require 'inherited_resources'
 
-ActionController::Base.view_paths = File.join(File.dirname(__FILE__), 'views')
-
-InheritedResources::Routes = ActionDispatch::Routing::RouteSet.new
-
-def draw_routes(&block)
-  InheritedResources::Routes.draw(&block)
-end
-
-def clear_routes
-  InheritedResources::Routes.draw { }
-end
-
-ActionController::Base.send :include, InheritedResources::Routes.url_helpers
-
 require_relative '../app/controllers/inherited_resources/base'
 
-class ActiveSupport::TestCase
-  setup do
-    @routes = InheritedResources::Routes
+class ActionController::TestCase
+  def after_setup
+    super
+    @controller.extend(@routes.url_helpers) if @controller && @routes
   end
 
+  private
+
+    def draw_routes(&block)
+      @routes = ActionDispatch::Routing::RouteSet.new
+      @routes.draw(&block)
+    end
+end
+
+class ActiveSupport::TestCase
   # Builds an anonymous controller that uses Inherited Resources, so a test can
   # configure a controller of its own instead of one shared with other tests.
   #

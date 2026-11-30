@@ -32,10 +32,6 @@ class MultipleNestedOptionalTest < ActionController::TestCase
     @controller.stubs(:collection_url).returns('/')
   end
 
-  def teardown
-    clear_routes
-  end
-
   # INDEX
   def test_expose_all_projects_as_instance_variable_with_mentor
     Mentor.expects(:find).with('37').returns(mock_mentor)

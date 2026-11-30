@@ -46,10 +46,6 @@ class AliasesTest < ActionController::TestCase
     end
   end
 
-  def teardown
-    clear_routes
-  end
-
   def test_assignments_before_calling_alias
     Student.stubs(:new).returns(mock_student)
     get :new

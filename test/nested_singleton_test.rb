@@ -55,10 +55,6 @@ class NestedSingletonTest < ActionController::TestCase
     end
   end
 
-  def teardown
-    clear_routes
-  end
-
   def test_does_not_break_parent_controller
     #this is kind of tacky, but seems to work
     old_controller = @controller
