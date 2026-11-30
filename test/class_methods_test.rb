@@ -281,6 +281,17 @@ class BelongsToErrorsTest < ActiveSupport::TestCase
     refute_includes @controller_class.send(:resources_configuration).keys, :book
   end
 
+  def test_subclass_can_add_a_polymorphic_parent_without_changing_the_superclass
+    @controller_class.send(:polymorphic_belongs_to, :book)
+    sibling = Class.new(@controller_class)
+    subclass = Class.new(@controller_class)
+    subclass.send(:polymorphic_belongs_to, :folder)
+
+    assert_equal [:book, :folder], subclass.resources_configuration[:polymorphic][:symbols]
+    assert_equal [:book], @controller_class.resources_configuration[:polymorphic][:symbols]
+    assert_equal [:book], sibling.resources_configuration[:polymorphic][:symbols]
+  end
+
   def test_belongs_to_for_namespaced_controller_and_namespaced_model_fetches_model_in_the_namespace_firstly
     controller = build_controller('Library::SubcategoriesController')
     controller.send(:belongs_to, :category)
