@@ -10,7 +10,6 @@ group :development do
 
   gem 'mocha'
   gem 'minitest'
-  gem 'minitest-reporters'
   gem 'rails-controller-testing'
   gem 'rbs', '~> 4.1.0' # TODO: remove when dropping Ruby < 3.3 compatibility
   gem 'simplecov', require: false
