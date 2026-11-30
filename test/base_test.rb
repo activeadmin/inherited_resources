@@ -14,12 +14,6 @@ module UserTestHelper
     @controller_class = build_controller('UsersController') do
       respond_to :html, :xml
       respond_to :js, only: [:create, :update, :destroy]
-      attr_reader :scopes_applied
-
-      protected def apply_scopes(object)
-        @scopes_applied = true
-        object
-      end
     end
     @controller          = @controller_class.new
     @controller.request  = @request = new_request
@@ -67,11 +61,17 @@ class IndexActionBaseTest < ActionController::TestCase
     assert_equal [mock_user], assigns(:users)
   end
 
-  def test_apply_scopes_if_method_is_available
-    User.expects(:scoped).returns([mock_user])
+  def test_index_uses_the_relation_returned_by_apply_scopes
+    scope = mock('scoped users')
+    scope.expects(:all).returns([mock_user])
+    @controller.singleton_class.class_eval do
+      protected
+
+      define_method(:apply_scopes) { |_model| scope }
+    end
     get :index
 
-    assert @controller.scopes_applied
+    assert_equal [mock_user], assigns(:users)
   end
 
   def test_controller_should_render_index
