@@ -727,6 +727,14 @@ In such case you should remove #permitted_params method because it has greater p
 
 Run the suite with `bundle exec rake test`. Prefix `COVERAGE=` to enable the coverage report.
 
+To check whether the lockfile is up to date, run the check before `bundle exec` can update it:
+
+```sh
+ruby test/tasks/gemfile_test.rb
+```
+
+Set `BUNDLE_GEMFILE` to check one of the Rails-specific lockfiles.
+
 ## Funding
 
 If you want to support us financially, you can [help fund the project
