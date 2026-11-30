@@ -113,6 +113,50 @@ class ActionsClassMethodTest < ActionController::TestCase
   end
 end
 
+class CustomActionsDispatchTest < ActionController::TestCase
+  def setup
+    @controller = build_controller('BooksController') do
+      custom_actions collection: :search, resource: :delete
+      respond_to :json
+
+      def search
+        search! do |format|
+          format.json { render json: { matches: collection } }
+        end
+      end
+
+      def delete
+        delete! do |format|
+          format.html { render plain: resource }
+        end
+      end
+    end.new
+
+    draw_routes do
+      resources :books do
+        get :search, on: :collection
+        get :delete, on: :member
+      end
+    end
+  end
+
+  def test_custom_collection_action_renders_the_collection
+    Book.expects(:all).returns(['first', 'second'])
+    get :search, format: :json
+
+    assert_response :ok
+    assert_equal({ 'matches' => ['first', 'second'] }, response.parsed_body)
+  end
+
+  def test_custom_member_action_renders_the_selected_resource
+    Book.expects(:find).with('42').returns('selected')
+    get :delete, params: { id: '42' }
+
+    assert_response :ok
+    assert_equal 'selected', response.body
+  end
+end
+
 class DefaultsClassMethodTest < ActiveSupport::TestCase
   def setup
     @controller_class = build_controller('BooksController')

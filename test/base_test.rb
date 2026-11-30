@@ -346,7 +346,13 @@ class DestroyActionBaseTest < ActionController::TestCase
   end
 
   def test_failed_destroy_redirects_to_collection_and_sets_alert
-    User.expects(:find).with('42').returns(mock_user(destroy: false, errors: { base: ['has active subscriptions'] }))
+    errors = ActiveModel::Errors.new(User.new)
+    user = mock_user(errors: errors)
+    user.define_singleton_method(:destroy) do
+      errors.add(:base, 'has active subscriptions')
+      false
+    end
+    User.expects(:find).with('42').returns(user)
     @controller.expects(:collection_url).returns('http://test.host/users')
     delete :destroy, params: { id: '42' }
 
