@@ -723,6 +723,10 @@ end
 
 In such case you should remove #permitted_params method because it has greater priority.
 
+## Running tests
+
+Run the suite with `bundle exec rake test`. Prefix `COVERAGE=` to enable the coverage report.
+
 ## Funding
 
 If you want to support us financially, you can [help fund the project
