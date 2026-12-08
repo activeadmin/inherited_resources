@@ -284,7 +284,6 @@ DEPENDENCIES
   inherited_resources!
   minitest
   mocha
-  parallel (~> 1.28)
   rails (~> 8.1.0)
   rails-controller-testing
   rubocop

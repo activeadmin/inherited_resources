@@ -11,7 +11,7 @@ AllCops:
   DisplayCopNames: true
   DisplayStyleGuide: true
 
-  TargetRubyVersion: 3.2
+  TargetRubyVersion: 3.3
 
 Layout/CommentIndentation:
   Enabled: true

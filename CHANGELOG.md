@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-* Drop Ruby 3.1 support
+* Drop Ruby 3.2 and 3.1 support
 * Remove support for Rails `< 7.2`
 * Fix polymorphic controllers raising `FrozenError` instead of `ScriptError` when the parent param is missing
 
