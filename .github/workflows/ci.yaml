@@ -21,12 +21,15 @@ jobs:
           - "3.3"
           - "3.4"
           - "4.0"
+          - "4.1"
         rails:
           - rails_72
           - rails_80
           - rails_81
         exclude:
           - ruby: "4.0"
+            rails: rails_72
+          - ruby: "4.1"
             rails: rails_72
     steps:
       - uses: actions/checkout@v7
