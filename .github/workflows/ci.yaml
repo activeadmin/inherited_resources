@@ -31,6 +31,8 @@ jobs:
             rails: rails_72
           - ruby: "4.1"
             rails: rails_72
+          - ruby: "4.1"
+            rails: rails_80
     steps:
       - uses: actions/checkout@v7
         with:

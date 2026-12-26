@@ -6,8 +6,6 @@ gemspec path: '../..'
 group :development do
   gem 'rails', '~> 8.0.0'
 
-  # Rails 8.0 passes quirks_mode to JSON.generate, which json 3.0 rejects
-  gem 'json', '< 3'
   gem 'mocha'
   gem 'minitest'
   gem 'rails-controller-testing'
