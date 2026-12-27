@@ -215,7 +215,7 @@ module InheritedResources
             if name == :collection
               args[parent_index] = given_args.present? ? given_args.first : parent
             end
-            if (name == :collection || name == :resource && prefix == :new) && !singleton
+            if (name == :collection || name == :resources || name == :resource && prefix == :new) && !singleton
               args << (@_resource_class_new ||= resource_class.new)
             end
             args.compact! if self.resources_configuration[:polymorphic][:optional]
@@ -229,12 +229,14 @@ module InheritedResources
       def define_helper_method(prefix, name, suffix, segments)
         method_name = [prefix, name, suffix].compact.join('_')
         params_method_name = ['', prefix, name, :params].compact.join('_')
-        segments_method = [prefix, segments, suffix].compact.join('_')
+        action = prefix if segments == :polymorphic && [:new, :edit].exclude?(prefix)
+        segments_method = [(prefix unless action), segments, suffix].compact.join('_')
 
         undef_method method_name if method_defined? method_name
 
         define_method method_name do |*given_args|
           given_args = send params_method_name, *given_args
+          given_args[-1] = given_args.last.merge(action: action) if action
           send segments_method, *given_args
         end
         protected method_name
