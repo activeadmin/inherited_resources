@@ -36,6 +36,15 @@ class BelongsToTest < ActionController::TestCase
     assert_equal [mock_comment], assigns(:comments)
   end
 
+  def test_scopes_are_applied_to_the_comments_of_the_article
+    scoped_comments = mock('scoped comments')
+    scoped_comments.expects(:all).returns([mock_comment])
+    @controller.expects(:apply_scopes).with(@comments).returns(scoped_comments)
+    get :index, params: { article_id: '37' }
+
+    assert_equal [mock_comment], assigns(:comments)
+  end
+
   def test_expose_the_requested_comment_on_show
     @comments.expects(:find).with('42').returns(mock_comment)
     get :show, params: { id: '42', article_id: '37' }

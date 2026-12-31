@@ -63,11 +63,9 @@ class IndexActionBaseTest < ActionController::TestCase
   def test_index_uses_the_relation_returned_by_apply_scopes
     scope = mock('scoped users')
     scope.expects(:all).returns([mock_user])
-    @controller.singleton_class.class_eval do
-      protected
-
-      define_method(:apply_scopes) { |_model| scope }
-    end
+    @controller.expects(:apply_scopes).with(User).returns(scope)
+    # It isn't public in has_scope either.
+    @controller.singleton_class.send(:protected, :apply_scopes)
     get :index
 
     assert_equal [mock_user], assigns(:users)
