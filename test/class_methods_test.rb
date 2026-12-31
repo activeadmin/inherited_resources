@@ -23,11 +23,20 @@ module Controller
   class User
   end
 
+  class Invoice
+  end
+
   class UsersController < InheritedResources::Base
   end
 
   module Admin
+    class Invoice
+    end
+
     class UsersController < InheritedResources::Base
+    end
+
+    class InvoicesController < InheritedResources::Base
     end
   end
 end
@@ -49,11 +58,23 @@ module Library
 
   class Subcategory
   end
+
+  # There's also a Folder without a namespace.
+  class Folder
+  end
 end
 
 module MyEngine
   class Engine < Rails::Engine
     isolate_namespace MyEngine
+  end
+
+  class PeopleController < InheritedResources::Base
+  end
+end
+
+module MyPlainEngine
+  class Engine < Rails::Engine
   end
 
   class PeopleController < InheritedResources::Base
@@ -431,9 +452,9 @@ class BelongsToErrorsTest < ActiveSupport::TestCase
 
   def test_belongs_to_for_namespaced_controller_and_namespaced_model_fetches_model_in_the_namespace_firstly
     controller = build_controller('Library::SubcategoriesController')
-    controller.send(:belongs_to, :category)
+    controller.send(:belongs_to, :folder)
 
-    assert_equal Library::Category, controller.resources_configuration[:category][:parent_class]
+    assert_equal Library::Folder, controller.resources_configuration[:folder][:parent_class]
   end
 
   def test_belongs_to_for_namespaced_controller_and_non_namespaced_model_sets_parent_class_properly
@@ -464,6 +485,10 @@ class SpecialCasesClassMethodTest < ActionController::TestCase
     assert_equal Controller::User, Controller::Admin::UsersController.send(:resource_class)
     assert_equal ControllerGroup, Controller::GroupsController.send(:resource_class)
   end
+
+  def test_model_in_the_whole_namespace_comes_before_the_one_in_the_top_namespace
+    assert_equal Controller::Admin::Invoice, Controller::Admin::InvoicesController.send(:resource_class)
+  end
 end
 
 class MountableEngineTest < ActiveSupport::TestCase
@@ -473,6 +498,15 @@ class MountableEngineTest < ActiveSupport::TestCase
 
   def test_route_prefix_present_when_parent_module_is_not_a_engine
     assert_equal :my_namespace, MyNamespace::PeopleController.send(:resources_configuration)[:self][:route_prefix]
+  end
+
+  # The routes of an engine that isn't isolated are the application's.
+  def test_route_prefix_present_when_engine_is_not_isolated
+    assert_equal :my_plain_engine, MyPlainEngine::PeopleController.send(:resources_configuration)[:self][:route_prefix]
+  end
+
+  def test_route_prefix_includes_every_namespace
+    assert_equal :controller_admin, Controller::Admin::UsersController.send(:resources_configuration)[:self][:route_prefix]
   end
 end
 
