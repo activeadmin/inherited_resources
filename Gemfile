@@ -9,7 +9,7 @@ group :development do
   gem 'mocha'
   gem 'minitest'
   gem 'rails-controller-testing'
-  gem 'simplecov', require: false
+  gem 'simplecov', '~> 1.3.0', require: false # TODO: remove version lock on dropping Ruby < 3.3 compatibility
   gem 'simplecov-cobertura'
 end
 

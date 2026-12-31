@@ -211,8 +211,7 @@ GEM
       railties (>= 7.0)
     rexml (3.5.3)
     securerandom (0.4.1)
-    simplecov (1.4.0)
-      prism (>= 1.5, < 3)
+    simplecov (1.3.3)
     simplecov-cobertura (4.0.0)
       rexml
       simplecov (~> 1.0)
@@ -243,7 +242,7 @@ DEPENDENCIES
   rails (~> 8.0.0)
   rails-controller-testing
   rbs (~> 4.1.0)
-  simplecov
+  simplecov (~> 1.3.0)
   simplecov-cobertura
 
 BUNDLED WITH

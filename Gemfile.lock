@@ -251,8 +251,7 @@ GEM
       rubocop-ast (>= 1.47.1, < 2.0)
     ruby-progressbar (1.13.0)
     securerandom (0.4.1)
-    simplecov (1.4.0)
-      prism (>= 1.5, < 3)
+    simplecov (1.3.3)
     simplecov-cobertura (4.0.0)
       rexml
       simplecov (~> 1.0)
@@ -289,7 +288,7 @@ DEPENDENCIES
   rubocop-minitest
   rubocop-packaging
   rubocop-performance
-  simplecov
+  simplecov (~> 1.3.0)
   simplecov-cobertura
 
 BUNDLED WITH
