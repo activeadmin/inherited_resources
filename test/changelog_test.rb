@@ -10,6 +10,8 @@ class ChangelogTest < ActiveSupport::TestCase
   def test_has_definitions_for_all_implicit_links
     implicit_link_names = @changelog.scan(/\[([^\]]+)\]\[\]/).flatten.uniq
 
+    refute_empty implicit_link_names
+
     implicit_link_names.each do |name|
       assert_includes @changelog, "[#{name}]: https"
     end
@@ -18,6 +20,8 @@ class ChangelogTest < ActiveSupport::TestCase
   def test_entries_do_not_end_with_punctuation
     lines = @changelog.each_line
     entries = lines.grep(/^\*/)
+
+    refute_empty entries
 
     entries.each do |entry|
       assert_no_match(/(\.|\:)$/, entry)

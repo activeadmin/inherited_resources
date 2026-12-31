@@ -7,6 +7,6 @@ class VersionTest < Minitest::Test
     namespace = Module.new
     load File.expand_path('../lib/inherited_resources/version.rb', __dir__), namespace
 
-    refute_nil namespace::InheritedResources::VERSION
+    assert_match(/\A\d+\.\d+\.\d+/, namespace::InheritedResources::VERSION)
   end
 end
