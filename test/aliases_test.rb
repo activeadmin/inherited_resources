@@ -137,6 +137,22 @@ class AliasesTest < ActionController::TestCase
     assert_equal "Destroyed!", @response.body
   end
 
+  def test_block_with_one_argument_is_also_called_when_student_cannot_be_destroyed
+    Student.stubs(:find).returns(mock_student(destroy: false, errors: { fail: true }))
+    delete :destroy, params: { id: '42' }
+
+    assert_equal "Destroyed!", @response.body
+  end
+
+  def test_formats_missing_from_the_block_keep_their_default_response
+    @request.accept = 'application/xml'
+    Student.stubs(:find).returns(mock_student(destroy: false, errors: { fail: true }))
+    delete :destroy, params: { id: '42' }
+
+    assert_response :unprocessable_entity
+    assert_match(/<fail type="boolean">true<\/fail>/, @response.body)
+  end
+
   def test_options_are_used_in_respond_with
     @request.accept = "application/xml"
     mock_student = mock_student(save: true, to_xml: "XML")
@@ -158,5 +174,61 @@ class AliasesTest < ActionController::TestCase
         student.stubs(:errors).returns(expectations.fetch(:errors, {}))
         student
       end
+    end
+end
+
+# The options and block given to an action through the DSL reach respond_with:
+# html has no block here, so it's rendered with the options.
+class GetActionAliasesTest < ActionController::TestCase
+  def setup
+    draw_routes do
+      resources :students
+    end
+
+    @controller = build_controller('StudentsController') do
+      include InheritedResources::DSL
+      respond_to :html, :xml
+
+      index!(plain: 'Index options') { |format| format.xml { render plain: 'Index block' } }
+      show!(plain: 'Show options') { |format| format.xml { render plain: 'Show block' } }
+      new!(plain: 'New options') { |format| format.xml { render plain: 'New block' } }
+      edit!(plain: 'Edit options') { |format| format.xml { render plain: 'Edit block' } }
+    end.new
+  end
+
+  def test_index_uses_its_options_and_block
+    Student.stubs(:all).returns([])
+
+    assert_options_and_block_are_used :index, 'Index'
+  end
+
+  def test_show_uses_its_options_and_block
+    Student.stubs(:find).returns(mock)
+
+    assert_options_and_block_are_used :show, 'Show', id: '42'
+  end
+
+  def test_new_uses_its_options_and_block
+    Student.stubs(:new).returns(mock)
+
+    assert_options_and_block_are_used :new, 'New'
+  end
+
+  def test_edit_uses_its_options_and_block
+    Student.stubs(:find).returns(mock)
+
+    assert_options_and_block_are_used :edit, 'Edit', id: '42'
+  end
+
+  private
+
+    def assert_options_and_block_are_used(action, text, params = {})
+      get action, params: params
+
+      assert_equal "#{text} options", @response.body
+
+      get action, params: params, format: :xml
+
+      assert_equal "#{text} block", @response.body
     end
 end
