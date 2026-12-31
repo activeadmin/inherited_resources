@@ -22,8 +22,6 @@ require "action_controller"
 require 'rails-controller-testing'
 Rails::Controller::Testing.install
 
-I18n.load_path += [File.join(__dir__, 'locales/en.yml')]
-
 class ApplicationController < ActionController::Base
   self.view_paths = File.join(__dir__, 'views')
 end
