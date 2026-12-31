@@ -237,9 +237,9 @@ class DefaultsClassMethodTest < ActiveSupport::TestCase
   end
 
   def test_defaults_raises_invalid_key
-    assert_raise ArgumentError do
-      @controller_class.send(:defaults, boom: String)
-    end
+    error = assert_raises(ArgumentError) { @controller_class.send(:defaults, boom: String) }
+
+    assert_match(/Unknown key: :boom/, error.message)
   end
 
   def test_defaults_raises_when_options_are_not_a_hash
@@ -311,19 +311,21 @@ class BelongsToErrorsTest < ActiveSupport::TestCase
   end
 
   def test_belongs_to_raise_errors_with_invalid_arguments
-    assert_raise ArgumentError do
-      @controller_class.send(:belongs_to)
-    end
+    error = assert_raises(ArgumentError) { @controller_class.send(:belongs_to) }
 
-    assert_raise ArgumentError do
-      @controller_class.send(:belongs_to, :nice, invalid_key: '')
-    end
+    assert_equal 'You have to give me at least one association name.', error.message
+
+    error = assert_raises(ArgumentError) { @controller_class.send(:belongs_to, :nice, invalid_key: '') }
+
+    assert_match(/Unknown key: :invalid_key/, error.message)
   end
 
   def test_belongs_to_raises_an_error_when_multiple_associations_are_given_with_options
-    assert_raise ArgumentError do
+    error = assert_raises(ArgumentError) do
       @controller_class.send(:belongs_to, :arguments, :with_options, parent_class: Book)
     end
+
+    assert_match(/cannot define multiple associations with options: \[:parent_class\]/, error.message)
   end
 
   def test_belongs_to_does_not_swallow_name_errors_raised_while_loading_the_parent
