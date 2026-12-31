@@ -297,7 +297,7 @@ class UpdateActionBaseTest < ActionController::TestCase
 
   def test_show_flash_message_with_javascript_request_when_success
     User.stubs(:find).returns(mock_user(update: true))
-    post :update, params: { id: '42' }, format: :js
+    put :update, params: { id: '42' }, format: :js
 
     assert_equal 'User was successfully updated.', flash[:notice]
   end
