@@ -261,8 +261,8 @@ class UrlHelpersTest < ActiveSupport::TestCase
       controller.expects("news_#{path_or_url}").with(:arg, {}).once
       controller.send(:"resource_#{path_or_url}", :arg)
 
-      controller.expects("news_#{path_or_url}").with(:arg, {}).once
-      controller.send(:"resource_#{path_or_url}", :arg)
+      controller.expects("edit_news_#{path_or_url}").with(:arg, {}).once
+      controller.send(:"edit_resource_#{path_or_url}", :arg)
 
       # With options
       controller.expects("news_#{path_or_url}").with(:arg, { page: 1 }).once
@@ -293,8 +293,8 @@ class UrlHelpersTest < ActiveSupport::TestCase
       controller.expects("admin_backpack_#{path_or_url}").with(:arg, {}).once
       controller.send(:"resource_#{path_or_url}", :arg)
 
-      controller.expects("admin_backpack_#{path_or_url}").with(:arg, {}).once
-      controller.send(:"resource_#{path_or_url}", :arg)
+      controller.expects("edit_admin_backpack_#{path_or_url}").with(:arg, {}).once
+      controller.send(:"edit_resource_#{path_or_url}", :arg)
 
       # With options
       controller.expects("admin_backpack_#{path_or_url}").with(:arg, { page: 1 }).once
@@ -351,8 +351,7 @@ class UrlHelpersTest < ActiveSupport::TestCase
       controller.expects("edit_house_fireplace_#{path_or_url}").with(:house, {}).once
       controller.send(:"edit_parent_#{path_or_url}")
 
-      # With options
-      # Also tests that argument sent are not used
+      # With arg and options
       controller.expects("house_fireplace_flame_#{path_or_url}").with(:house, :arg, { page: 1 }).once
       controller.send(:"resource_#{path_or_url}", :arg, page: 1)
     end
@@ -666,10 +665,6 @@ class UrlHelpersTest < ActiveSupport::TestCase
     fish = Fish.new
     bed  = Bed.new
 
-    new_fish = Fish.new
-    new_fish.stubs(:persisted?).returns(false)
-    Sheep.stubs(:new).returns(new_fish)
-
     controller = FishController.new
     controller.instance_variable_set(:@bed, bed)
     controller.instance_variable_set(:@fish, fish)
@@ -972,9 +967,10 @@ class UrlHelpersTest < ActiveSupport::TestCase
 
   def test_helpers_on_inherited_controller # rubocop:disable Minitest/NoAssertions
     controller = ImageButtonsController.new
-    controller.expects("edit_image_button_path").once
+    controller.instance_variable_set(:@image_button, :image_button)
+    controller.expects("edit_image_button_path").with(:image_button, {}).once
     controller.send(:edit_resource_path)
-    controller.expects("delete_image_button_path").once
+    controller.expects("delete_image_button_path").with(:image_button, {}).once
     controller.send(:delete_resource_path)
   end
 
