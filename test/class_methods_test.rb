@@ -227,6 +227,23 @@ class DefaultsClassMethodTest < ActiveSupport::TestCase
     assert_equal :integers, @controller_class.send(:resources_configuration)[:self][:collection_name]
   end
 
+  def test_defaults_accept_string_keys
+    @controller_class.send(:defaults, 'instance_name' => 'string')
+
+    assert_equal :string, @controller_class.send(:resources_configuration)[:self][:instance_name]
+  end
+
+  # The request name is the param that has the resource's attributes.
+  def test_defaults_derive_the_request_name_from_the_resource_class
+    @controller_class.send(:defaults, resource_class: Library::Category)
+
+    assert_equal 'library_category', @controller_class.send(:resources_configuration)[:self][:request_name]
+
+    @controller_class.send(:defaults, class_name: 'Library::Subcategory')
+
+    assert_equal 'library_subcategory', @controller_class.send(:resources_configuration)[:self][:request_name]
+  end
+
   def test_defaults_do_not_change_the_superclass
     subclass = Class.new(@controller_class)
     subclass.send(:defaults, resource_class: String, instance_name: 'string', collection_name: 'strings')
@@ -258,12 +275,12 @@ class DefaultsClassMethodTest < ActiveSupport::TestCase
 
   def test_subclass_copies_configuration_without_copying_scalar_values
     configuration = @controller_class.resources_configuration
-    configuration[:metadata] = :value
+    configuration[:metadata] = +'value'
     configuration[:extensions] = [:example]
 
     subclass_configuration = Class.new(@controller_class).resources_configuration
 
-    assert_equal :value, subclass_configuration[:metadata]
+    assert_same configuration[:metadata], subclass_configuration[:metadata]
     assert_equal [:example], subclass_configuration[:extensions]
     refute_same configuration[:extensions], subclass_configuration[:extensions]
     refute_same configuration[:self], subclass_configuration[:self]
@@ -352,6 +369,38 @@ class BelongsToErrorsTest < ActiveSupport::TestCase
     end
   end
 
+  def test_belongs_to_accepts_strings
+    @controller_class.send(:belongs_to, 'book', 'param' => :isbn)
+
+    assert_equal [:school, :book], @controller_class.parents_symbols
+    assert_equal :isbn, @controller_class.resources_configuration[:book][:param]
+  end
+
+  def test_nested_belongs_to_adds_each_parent_in_order
+    @controller_class.send(:nested_belongs_to, :folder, :book)
+
+    assert_equal [:school, :folder, :book], @controller_class.parents_symbols
+  end
+
+  def test_polymorphic_and_optional_belongs_to_evaluate_their_block
+    polymorphic = build_controller('DeansController') do
+      polymorphic_belongs_to(:folder) { belongs_to :book }
+    end
+    optional = build_controller('DeansController') do
+      optional_belongs_to(:folder) { belongs_to :book }
+    end
+
+    assert_equal [:polymorphic, :book], polymorphic.parents_symbols
+    assert_equal [:polymorphic, :book], optional.parents_symbols
+  end
+
+  def test_optional_parents_stay_optional_when_a_polymorphic_one_is_added
+    @controller_class.send(:optional_belongs_to, :book)
+    @controller_class.send(:polymorphic_belongs_to, :folder)
+
+    assert @controller_class.resources_configuration[:polymorphic][:optional]
+  end
+
   def test_polymorphic_belongs_to_can_be_called_more_than_once
     @controller_class.send(:polymorphic_belongs_to, :book)
     @controller_class.send(:polymorphic_belongs_to, :folder)
@@ -364,6 +413,7 @@ class BelongsToErrorsTest < ActiveSupport::TestCase
     subclass = Class.new(@controller_class)
     subclass.send(:belongs_to, :book)
 
+    assert_equal [:school, :book], subclass.send(:parents_symbols)
     assert_equal [:school], @controller_class.send(:parents_symbols)
     refute_includes @controller_class.send(:resources_configuration).keys, :book
   end
