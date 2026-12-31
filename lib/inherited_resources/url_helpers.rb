@@ -28,7 +28,6 @@ module InheritedResources
   #  new_resource_url      # => /users/new
   #  edit_resource_url     # => /users/#{@user.to_param}/edit
   #  collection_url        # => /users
-  #  parent_url            # => /
   #
   # The nice thing is that those urls are not guessed during runtime. They are
   # all created when you inherit.

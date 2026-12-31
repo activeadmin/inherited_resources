@@ -615,8 +615,9 @@ new_resource_url           # => /users/new
 edit_resource_url          # => /users/#{@user.to_param}/edit
 edit_resource_url(user)    # => /users/#{user.to_param}/edit
 collection_url             # => /users
-parent_url                 # => /
 ```
+
+`parent_url` is only available in controllers with a `belongs_to`.
 
 Those urls helpers also accepts a hash as options, just as in named routes.
 
