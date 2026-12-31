@@ -81,35 +81,76 @@ class ActionsClassMethodTest < ActionController::TestCase
   end
 
   def test_actions_are_undefined
-    action_methods = BooksController.send(:action_methods).map(&:to_sym)
+    assert_equal ['delete', 'index', 'search', 'show'], BooksController.action_methods.sort
 
-    assert_equal 4, action_methods.size
-
-    [:index, :show, :delete, :search].each do |action|
-      assert_includes action_methods, action
-    end
-
-    instance_methods = BooksController.send(:instance_methods).map(&:to_sym)
+    instance_methods = BooksController.instance_methods
 
     [:new, :edit, :create, :update, :destroy].each do |action|
       refute_includes instance_methods, action
+      refute_includes instance_methods, :"#{action}!"
     end
   end
 
   def test_actions_are_undefined_when_except_option_is_given
-    action_methods = ReadersController.send(:action_methods)
+    assert_equal ['create', 'destroy', 'index', 'new', 'show'], ReadersController.action_methods.sort
+  end
 
-    assert_equal 5, action_methods.size
+  def test_actions_can_be_given_as_strings
+    only = build_controller('BooksController') { actions 'new', 'create' }
+    except = build_controller('BooksController') { actions :all, except: ['index', 'destroy'] }
 
-    ['index', 'new', 'show', 'create', 'destroy'].each do |action|
-      assert_includes action_methods, action
+    assert_equal ['create', 'new'], only.action_methods.sort
+    assert_equal ['create', 'edit', 'new', 'show', 'update'], except.action_methods.sort
+  end
+
+  # Singleton controllers have already removed index, for example.
+  def test_actions_ignores_actions_that_are_already_undefined
+    controller = build_controller('BooksController') do
+      defaults singleton: true
+      actions :all, except: [:index, :destroy]
     end
+
+    assert_equal ['create', 'edit', 'new', 'show', 'update'], controller.action_methods.sort
   end
 
   def test_actions_raises_when_no_actions_are_given
     error = assert_raises(ArgumentError) { build_controller('BooksController').send(:actions) }
 
     assert_match(/You have to provide which actions you want to keep/, error.message)
+  end
+end
+
+# Any public method of a controller can be routed to, so the helpers that these
+# features add must not be public.
+class ActionMethodsTest < ActiveSupport::TestCase
+  RESTFUL_ACTIONS = ['create', 'destroy', 'edit', 'index', 'new', 'show', 'update']
+
+  def test_base_only_exposes_restful_actions
+    assert_equal RESTFUL_ACTIONS, build_controller('BooksController').action_methods.sort
+  end
+
+  def test_belongs_to_does_not_expose_its_helpers
+    controller = build_controller('BooksController') { belongs_to :folder }
+
+    assert_equal RESTFUL_ACTIONS, controller.action_methods.sort
+  end
+
+  def test_shallow_belongs_to_does_not_expose_its_helpers
+    controller = build_controller('BooksController') { belongs_to :folder, shallow: true }
+
+    assert_equal RESTFUL_ACTIONS, controller.action_methods.sort
+  end
+
+  def test_polymorphic_belongs_to_does_not_expose_its_helpers
+    controller = build_controller('BooksController') { polymorphic_belongs_to :folder }
+
+    assert_equal RESTFUL_ACTIONS, controller.action_methods.sort
+  end
+
+  def test_singleton_does_not_expose_its_helpers
+    controller = build_controller('BooksController') { defaults singleton: true }
+
+    assert_equal RESTFUL_ACTIONS - ['index'], controller.action_methods.sort
   end
 end
 
