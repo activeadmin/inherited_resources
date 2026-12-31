@@ -80,6 +80,20 @@ class MultipleNestedOptionalTest < ActionController::TestCase
     assert_equal [mock_project], assigns(:projects)
   end
 
+  def test_the_last_parent_is_the_one_exposed_with_supervisor_and_contractor
+    mock_contractor.stubs(:to_param).returns('42')
+    Supervisor.expects(:find).with('37').returns(mock_supervisor)
+    mock_supervisor.expects(:contractors).returns(contractors_relation)
+    contractors_relation.expects(:find).with('42').returns(mock_contractor)
+    mock_contractor.expects(:projects).returns(projects_relation)
+    projects_relation.expects(:scoped).returns([mock_project])
+    get :index, params: { supervisor_id: '37', contractor_id: '42' }
+
+    assert_equal :contractor, @controller.send(:parent_type)
+    assert_equal mock_contractor, @controller.send(:parent)
+    assert_equal '/contractors/42/projects', @controller.send(:collection_path)
+  end
+
   def test_expose_all_projects_as_instance_variable_without_parents
     Project.expects(:scoped).returns([mock_project])
     get :index

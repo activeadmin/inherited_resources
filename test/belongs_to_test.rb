@@ -191,6 +191,34 @@ class BelongsToWithRedirectsTest < ActionController::TestCase
     end
 end
 
+class ParentLookupTest < ActiveSupport::TestCase
+  def test_parent_that_is_already_assigned_is_not_fetched_again
+    article = mock
+    controller = build_controller('CommentsController') { belongs_to :article }.new
+    controller.instance_variable_set(:@article, article)
+    Article.expects(:find).never
+
+    assert_same article, controller.send(:parent)
+    assert_equal [article], controller.send(:association_chain)
+  end
+
+  def test_collection_name_is_the_association_that_a_nested_parent_is_found_through
+    article = mock
+    author = mock
+    controller = build_controller('CommentsController') do
+      belongs_to :article
+      belongs_to :author, parent_class: Class.new, collection_name: :guest_authors
+    end.new
+    controller.params = ActionController::Parameters.new(article_id: '37', author_id: '42')
+
+    Article.expects(:find).with('37').returns(article)
+    article.expects(:guest_authors).returns(guest_authors = mock)
+    guest_authors.expects(:find).with('42').returns(author)
+
+    assert_equal [article, author], controller.send(:association_chain)
+  end
+end
+
 class SingletonParentTest < ActiveSupport::TestCase
   def test_singleton_parent_is_fetched_from_the_beginning_of_the_chain
     user = mock

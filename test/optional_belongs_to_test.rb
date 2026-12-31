@@ -198,3 +198,23 @@ class OptionalTest < ActionController::TestCase
       ActionController::Parameters.new(hash)
     end
 end
+
+class OptionalParentAfterRegularParentTest < ActiveSupport::TestCase
+  def test_builds_through_the_regular_parent_when_the_optional_one_is_missing
+    company_class = Class.new
+    controller = build_controller('ProductsController') do
+      belongs_to :company, parent_class: company_class
+      optional_belongs_to :category
+    end.new
+    controller.params = ActionController::Parameters.new(company_id: '1')
+
+    product = mock
+    company_class.expects(:find).with('1').returns(company = mock)
+    company.expects(:products).returns(products = mock)
+    products.expects(:build).returns(product)
+
+    assert controller.send(:parent?)
+    assert_nil controller.send(:parent_type)
+    assert_same product, controller.send(:build_resource)
+  end
+end

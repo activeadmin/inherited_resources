@@ -297,7 +297,9 @@ class PolymorphicParentAfterRegularParentTest < ActiveSupport::TestCase
     factory.expects(:cells).returns(cells = mock)
     cells.expects(:find).with('2').returns(cell)
 
-    assert_equal [factory, cell], controller.send(:association_chain)
+    # Asking for the parent first has to load the parents before it too.
+    assert_same cell, controller.send(:parent)
     assert_equal :cell, controller.send(:parent_type)
+    assert_equal [factory, cell], controller.send(:association_chain)
   end
 end
