@@ -222,6 +222,25 @@ class UrlHelpersTest < ActiveSupport::TestCase
     assert_equal '/houses/11/tables/22/edit', controller.send(:edit_resource_path)
   end
 
+  # Only polymorphic controllers take the parent as an argument.
+  def test_nested_collection_and_new_helpers_ignore_arguments_but_not_options
+    controller = table_route_controller(shallow: false)
+
+    assert_equal '/houses/11/tables?page=1', controller.send(:collection_path, '99', page: 1)
+    assert_equal '/houses/11/tables/new?page=1', controller.send(:new_resource_path, '99', page: 1)
+  end
+
+  def test_shallow_singleton_helpers_do_not_need_a_collection
+    controller = build_controller('OwnersController') do
+      defaults singleton: true
+      belongs_to :house, shallow: true
+    end.new
+    controller.instance_variable_set(:@house, :house)
+    controller.expects(:house_url).with(:house, {}).returns('parent location')
+
+    assert_equal 'parent location', controller.send(:parent_url)
+  end
+
   def test_shallow_helpers_keep_the_parent_only_for_collection_and_new_routes
     controller = table_route_controller(shallow: true)
 
@@ -953,6 +972,28 @@ class UrlHelpersTest < ActiveSupport::TestCase
 
       controller.expects("search_window_buttons_#{path_or_url}").with(:window, {}).once
       controller.send(:"search_resources_#{path_or_url}")
+    end
+  end
+
+  def test_url_and_helper_methods_with_several_custom_actions
+    controller = build_controller('ButtonsController') do
+      custom_actions resource: [:press, :hold], collection: [:search, :export]
+    end.new
+    controller.instance_variable_set(:@button, :button)
+    helper_methods = controller.class._helpers.instance_methods
+
+    [:press, :hold].each do |action|
+      controller.expects("#{action}_button_path").with(:button, {}).returns("#{action} location")
+
+      assert_equal "#{action} location", controller.send(:"#{action}_resource_path")
+      assert_includes helper_methods, :"#{action}_resource_path"
+    end
+
+    [:search, :export].each do |action|
+      controller.expects("#{action}_buttons_path").with({}).returns("#{action} location")
+
+      assert_equal "#{action} location", controller.send(:"#{action}_resources_path")
+      assert_includes helper_methods, :"#{action}_resources_path"
     end
   end
 

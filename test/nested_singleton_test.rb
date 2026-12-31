@@ -151,6 +151,14 @@ class NestedSingletonTest < ActionController::TestCase
     assert_redirected_to 'http://test.host/party/37/venue'
   end
 
+  # Singletons don't have a collection, so its url is the parent's.
+  def test_collection_url_is_the_parent_url
+    @controller.instance_variable_set(:@party, mock_party)
+
+    assert_equal '/party/37/venue', @controller.send(:collection_path)
+    assert_equal '/party/37/venue', @controller.send(:parent_path)
+  end
+
   protected
 
     def mock_party(stubs={})
