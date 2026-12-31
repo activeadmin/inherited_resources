@@ -63,3 +63,46 @@ class RedirectToWithBlockTest < ActionController::TestCase
       @mock_machine ||= mock(stubs)
     end
 end
+
+class RedirectToLocationOptionTest < ActionController::TestCase
+  def setup
+    draw_routes do
+      resources :machines
+    end
+
+    @controller = build_controller('MachinesController') do
+      def create
+        create!(location: 'http://test.host/created')
+      end
+
+      def update
+        update!(location: 'http://test.host/updated')
+      end
+
+      def destroy
+        destroy!(location: 'http://test.host/destroyed')
+      end
+    end.new
+  end
+
+  def test_redirect_to_the_given_location_on_create
+    Machine.stubs(:new).returns(mock(save: true))
+    post :create
+
+    assert_redirected_to 'http://test.host/created'
+  end
+
+  def test_redirect_to_the_given_location_on_update
+    Machine.stubs(:find).returns(mock(update: true))
+    put :update, params: { id: '42' }
+
+    assert_redirected_to 'http://test.host/updated'
+  end
+
+  def test_redirect_to_the_given_location_on_destroy
+    Machine.stubs(:find).returns(mock(destroy: true))
+    delete :destroy, params: { id: '42' }
+
+    assert_redirected_to 'http://test.host/destroyed'
+  end
+end
