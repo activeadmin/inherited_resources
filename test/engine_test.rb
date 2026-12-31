@@ -4,6 +4,10 @@ require 'rails/generators'
 require 'tmpdir'
 
 class EngineTest < ActiveSupport::TestCase
+  def test_inherited_resources_can_be_configured_through_the_application_config
+    assert_same InheritedResources, InheritedResources::Railtie.config.inherited_resources
+  end
+
   def test_scaffold_generates_inherited_resources_controllers
     generator = InheritedResources::Railtie.config.app_generators.options.fetch(:rails).fetch(:scaffold_controller)
 
