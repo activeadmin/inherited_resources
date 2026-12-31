@@ -116,6 +116,21 @@ class StrongParametersIntegrationTest < ActionController::TestCase
     get :new, params: {}
   end
 
+  # Nothing has been permitted by then, so the given params can't be used either.
+  def test_unpermitted_params_are_not_used_when_a_required_one_is_missing_from_new
+    @controller = build_controller('WidgetsController') do
+      def widget_params
+        params.require(:token)
+        params.require(:widget).permit(:permitted)
+      end
+      private :widget_params
+    end.new
+    Widget.expects(:new).with({}).returns(widget = mock)
+    get :new, params: { widget: { prohibited: 'param' } }
+
+    assert_equal widget, assigns(:widget)
+  end
+
   # Only :new falls back to empty params; other actions need the resource.
   def test_missing_resource_params_raise_outside_of_new
     Widget.expects(:new).never
