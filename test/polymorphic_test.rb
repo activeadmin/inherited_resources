@@ -119,6 +119,13 @@ class PolymorphicFactoriesTest < ActionController::TestCase
     assert_equal Factory, @controller.send(:parent_class)
     assert_equal mock_factory, assigns(:factory)
     assert_equal mock_factory, @controller.send(:parent)
+
+    view = @controller.view_context
+
+    assert_predicate view, :parent?
+    assert_equal :factory, view.parent_type
+    assert_equal Factory, view.parent_class
+    assert_equal mock_factory, view.parent
   end
 
   protected
@@ -223,6 +230,13 @@ class PolymorphicCompanyTest < ActionController::TestCase
     assert_equal Company, @controller.send(:parent_class)
     assert_equal mock_company, assigns(:company)
     assert_equal mock_company, @controller.send(:parent)
+
+    view = @controller.view_context
+
+    assert_predicate view, :parent?
+    assert_equal :company, view.parent_type
+    assert_equal Company, view.parent_class
+    assert_equal mock_company, view.parent
   end
 
   protected
