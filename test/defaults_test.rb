@@ -208,9 +208,38 @@ end
 class NamespacedModelForNamespacedController < ActionController::TestCase
   tests Staff::GroupsController
 
+  def setup
+    draw_routes do
+      namespace :staff do
+        resources :groups
+      end
+    end
+  end
+
   def test_that_it_picked_the_namespaced_model
     assert_equal Staff::Group, @controller.send(:resource_class)
   end
+
+  # Rails names the param after the whole model name, so that's the one to use.
+  def test_that_it_reads_the_attributes_from_the_namespaced_param
+    Staff::Group.expects(:new).with(build_parameters({'these' => 'params'})).returns(mock_record('42', save: true))
+    post :create, params: { staff_group: {these: 'params'}, group: {other: 'params'} }
+
+    assert_redirected_to 'http://test.host/staff/groups/42'
+  end
+
+  def test_that_it_falls_back_to_the_param_without_namespace
+    Staff::Group.expects(:new).with(build_parameters({'these' => 'params'})).returns(mock_record('42', save: true))
+    post :create, params: { group: {these: 'params'} }
+
+    assert_redirected_to 'http://test.host/staff/groups/42'
+  end
+
+  protected
+
+    def build_parameters(hash)
+      ActionController::Parameters.new(hash)
+    end
 end
 
 class Role
