@@ -123,7 +123,7 @@ class AssociationChainTest < ActionController::TestCase
     assert_equal [mock_pet], @controller.send(:association_chain)
   end
 
-  def test_parent_is_added_to_association_chain_if_not_available
+  def test_association_chain_is_empty_without_a_parent
     Puppet.expects(:find).with('42').returns(mock_puppet)
     mock_puppet.expects(:destroy)
     delete :destroy, params: { id: '42' }

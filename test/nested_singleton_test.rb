@@ -144,7 +144,7 @@ class NestedSingletonTest < ActionController::TestCase
     assert_equal mock_address, assigns(:address)
   end
 
-  def test_the_requested_manager_is_destroyed_on_destroy
+  def test_the_requested_address_is_destroyed_on_destroy
     Party.expects(:find).with('37').returns(mock_party)
     mock_party.expects(:venue).returns(mock_venue)
     mock_venue.expects(:address).returns(mock_address)

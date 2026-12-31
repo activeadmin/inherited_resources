@@ -233,7 +233,7 @@ end
 class AnotherTwoPartNameModelForNamespacedController < ActionController::TestCase
   tests Staff::MembersController
 
-  def test_that_it_picked_the_camelcased_model
+  def test_that_it_picked_the_model_without_namespace
     assert_equal Member, @controller.send(:resource_class)
   end
 

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 require 'test_helper'
 
-class Brands
+class Brand
 end
 
 class Category

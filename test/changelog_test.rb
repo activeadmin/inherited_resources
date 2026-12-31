@@ -15,7 +15,7 @@ class ChangelogTest < ActiveSupport::TestCase
     end
   end
 
-  def test_entry_does_end_with_a_punctuation
+  def test_entries_do_not_end_with_punctuation
     lines = @changelog.each_line
     entries = lines.grep(/^\*/)
 
