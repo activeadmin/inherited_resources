@@ -23,13 +23,13 @@ class BelongsToWithShallowTest < ActionController::TestCase
       end
     end
 
+    @tags = mock('blog tags')
     Blog.expects(:find_by_slug).with('thirty_seven').returns(mock_blog)
-    mock_blog.expects(:tags).returns(Tag)
-
+    mock_blog.expects(:tags).returns(@tags)
   end
 
   def test_expose_all_tags_as_instance_variable_on_index
-    Tag.expects(:scoped).returns([mock_tag])
+    @tags.expects(:scoped).returns([mock_tag])
     get :index, params: { blog_id: 'thirty_seven' }
 
     assert_equal mock_blog, assigns(:blog)
@@ -37,7 +37,7 @@ class BelongsToWithShallowTest < ActionController::TestCase
   end
 
   def test_expose_a_new_tag_on_new
-    Tag.expects(:build).returns(mock_tag)
+    @tags.expects(:build).returns(mock_tag)
     get :new, params: { blog_id: 'thirty_seven' }
 
     assert_equal mock_blog, assigns(:blog)
@@ -45,7 +45,7 @@ class BelongsToWithShallowTest < ActionController::TestCase
   end
 
   def test_expose_a_newly_create_tag_on_create
-    Tag.expects(:build).with(build_parameters({'these' => 'params'})).returns(mock_tag(save: true))
+    @tags.expects(:build).with(build_parameters({'these' => 'params'})).returns(mock_tag(save: true))
     post :create, params: { blog_id: 'thirty_seven', tag: {these: 'params'} }
 
     assert_equal mock_blog, assigns(:blog)
@@ -91,9 +91,12 @@ class BelongsToWithShallowTest < ActionController::TestCase
 
   protected
 
+    # The tag is found by its id alone to get to the blog, and then again through
+    # the blog's tags.
     def should_find_parents
+      Tag.expects(:find).with('42').returns(mock_tag)
       mock_tag.expects(:blog).returns(mock_blog)
-      Tag.expects(:find).with('42').twice.returns(mock_tag)
+      @tags.expects(:find).with('42').returns(mock_tag)
     end
 
     def mock_blog(stubs={})

@@ -30,8 +30,8 @@ class OptionalTest < ActionController::TestCase
 
   def test_expose_all_products_as_instance_variable_with_category
     Category.expects(:find).with('37').returns(mock_category)
-    mock_category.expects(:products).returns(Product)
-    Product.expects(:scoped).returns([mock_product])
+    mock_category.expects(:products).returns(category_products)
+    category_products.expects(:scoped).returns([mock_product])
     get :index, params: { category_id: '37' }
 
     assert_equal mock_category, assigns(:category)
@@ -48,8 +48,8 @@ class OptionalTest < ActionController::TestCase
 
   def test_expose_the_requested_product_with_category
     Category.expects(:find).with('37').returns(mock_category)
-    mock_category.expects(:products).returns(Product)
-    Product.expects(:find).with('42').returns(mock_product)
+    mock_category.expects(:products).returns(category_products)
+    category_products.expects(:find).with('42').returns(mock_product)
     get :show, params: { id: '42', category_id: '37' }
 
     assert_equal mock_category, assigns(:category)
@@ -66,8 +66,8 @@ class OptionalTest < ActionController::TestCase
 
   def test_expose_a_new_product_with_category
     Category.expects(:find).with('37').returns(mock_category)
-    mock_category.expects(:products).returns(Product)
-    Product.expects(:build).returns(mock_product)
+    mock_category.expects(:products).returns(category_products)
+    category_products.expects(:build).returns(mock_product)
     get :new, params: { category_id: '37' }
 
     assert_equal mock_category, assigns(:category)
@@ -84,8 +84,8 @@ class OptionalTest < ActionController::TestCase
 
   def test_expose_the_requested_product_for_edition_with_category
     Category.expects(:find).with('37').returns(mock_category)
-    mock_category.expects(:products).returns(Product)
-    Product.expects(:find).with('42').returns(mock_product)
+    mock_category.expects(:products).returns(category_products)
+    category_products.expects(:find).with('42').returns(mock_product)
     get :edit, params: { id: '42', category_id: '37' }
 
     assert_equal mock_category, assigns(:category)
@@ -102,8 +102,8 @@ class OptionalTest < ActionController::TestCase
 
   def test_expose_a_newly_create_product_with_category
     Category.expects(:find).with('37').returns(mock_category)
-    mock_category.expects(:products).returns(Product)
-    Product.expects(:build).with(build_parameters({'these' => 'params'})).returns(mock_product(save: true))
+    mock_category.expects(:products).returns(category_products)
+    category_products.expects(:build).with(build_parameters({'these' => 'params'})).returns(mock_product(save: true))
     post :create, params: { category_id: '37', product: {these: 'params'} }
 
     assert_equal mock_category, assigns(:category)
@@ -122,8 +122,8 @@ class OptionalTest < ActionController::TestCase
 
   def test_update_the_requested_object_with_category
     Category.expects(:find).with('37').returns(mock_category)
-    mock_category.expects(:products).returns(Product)
-    Product.expects(:find).with('42').returns(mock_product)
+    mock_category.expects(:products).returns(category_products)
+    category_products.expects(:find).with('42').returns(mock_product)
     mock_product.expects(:update).with(build_parameters({'these' => 'params'})).returns(true)
 
     put :update, params: { id: '42', category_id: '37', product: {these: 'params'} }
@@ -146,8 +146,8 @@ class OptionalTest < ActionController::TestCase
 
   def test_the_requested_product_is_destroyed_with_category
     Category.expects(:find).with('37').returns(mock_category)
-    mock_category.expects(:products).returns(Product)
-    Product.expects(:find).with('42').returns(mock_product)
+    mock_category.expects(:products).returns(category_products)
+    category_products.expects(:find).with('42').returns(mock_product)
     mock_product.expects(:destroy).returns(true)
 
     delete :destroy, params: { id: '42', category_id: '37' }
@@ -181,6 +181,10 @@ class OptionalTest < ActionController::TestCase
   end
 
   protected
+
+    def category_products
+      @category_products ||= mock('category products')
+    end
 
     def mock_category(stubs={})
       @mock_category ||= mock_record('37', stubs, Category)

@@ -48,9 +48,13 @@ class NestedModelWithShallowTest < ActionController::TestCase
 
     mock_speciality.expects(:subfaculty).returns(mock_subfaculty)
 
+    specialities = mock('subfaculty specialities')
     Subfaculty.expects(:find).with('13').returns(mock_subfaculty)
-    mock_subfaculty.expects(:specialities).returns(Speciality)
-    mock_speciality.expects(:groups).returns(Plan::Group)
+    mock_subfaculty.expects(:specialities).returns(specialities)
+    specialities.expects(:find).with('37').returns(mock_speciality)
+
+    @groups = mock('speciality groups')
+    mock_speciality.expects(:groups).returns(@groups)
   end
 
   def test_assigns_subfaculty_and_speciality_and_group_on_edit
@@ -63,8 +67,8 @@ class NestedModelWithShallowTest < ActionController::TestCase
   end
 
   def test_expose_a_newly_create_group_with_speciality
-    Speciality.expects(:find).with('37').twice.returns(mock_speciality)
-    Plan::Group.expects(:build).with(build_parameters({'these' => 'params'})).returns(mock_group(save: true))
+    Speciality.expects(:find).with('37').returns(mock_speciality)
+    @groups.expects(:build).with(build_parameters({'these' => 'params'})).returns(mock_group(save: true))
     post :create, params: { speciality_id: '37', group: {'these' => 'params'} }
 
     assert_equal mock_group, assigns(:group)
@@ -82,11 +86,12 @@ class NestedModelWithShallowTest < ActionController::TestCase
 
   protected
 
+    # The group is found by its slug alone to get to the speciality, and then
+    # again through the speciality's groups.
     def should_find_parents
       Plan::Group.expects(:find_by_slug).with('forty_two').returns(mock_group)
       mock_group.expects(:speciality).returns(mock_speciality)
-      Plan::Group.expects(:find_by_slug).with('forty_two').returns(mock_group)
-      Speciality.expects(:find).with('37').returns(mock_speciality)
+      @groups.expects(:find_by_slug).with('forty_two').returns(mock_group)
     end
 
     def mock_group(stubs={})
@@ -113,15 +118,25 @@ class TwoNestedModelWithShallowTest < ActionController::TestCase
     draw_routes do
       resources :educations
     end
-
-    mock_speciality.expects(:subfaculty).returns(mock_subfaculty)
-    Subfaculty.expects(:find).with('13').returns(mock_subfaculty)
-    mock_subfaculty.expects(:specialities).returns(Speciality)
-    mock_speciality.expects(:groups).returns(Plan::Group)
   end
 
   def test_assigns_subfaculty_and_speciality_and_group_on_new
-    should_find_parents
+    # From the group up to the subfaculty...
+    Plan::Group.expects(:find_by_slug).with('forty_two').returns(mock_group)
+    mock_group.expects(:speciality).returns(mock_speciality)
+    mock_speciality.expects(:subfaculty).returns(mock_subfaculty)
+
+    # ...and back down through each association.
+    specialities = mock('subfaculty specialities')
+    groups = mock('speciality groups')
+    educations = mock('group educations')
+    Subfaculty.expects(:find).with('13').returns(mock_subfaculty)
+    mock_subfaculty.expects(:specialities).returns(specialities)
+    specialities.expects(:find).with('37').returns(mock_speciality)
+    mock_speciality.expects(:groups).returns(groups)
+    groups.expects(:find_by_slug).with('forty_two').returns(mock_group)
+    mock_group.expects(:educations).returns(educations)
+    educations.expects(:build).returns(mock_education)
     get :new, params: { group_id: 'forty_two' }
 
     assert_equal mock_subfaculty, assigns(:subfaculty)
@@ -131,15 +146,6 @@ class TwoNestedModelWithShallowTest < ActionController::TestCase
   end
 
   protected
-
-    def should_find_parents
-      Plan::Group.expects(:find_by_slug).with('forty_two').returns(mock_group)
-      mock_group.expects(:speciality).returns(mock_speciality)
-      mock_group.expects(:educations).returns(mock_education)
-      mock_education.expects(:build).returns(mock_education)
-      Plan::Group.expects(:find_by_slug).with('forty_two').returns(mock_group)
-      Speciality.expects(:find).with('37').returns(mock_speciality)
-    end
 
     def mock_group(stubs={})
       @mock_group ||= mock_record('forty_two', stubs)

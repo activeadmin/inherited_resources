@@ -25,11 +25,12 @@ class CustomizedBelongsToTest < ActionController::TestCase
       end
     end
 
-    GreatSchool.expects(:find_by_title!).with('nice').returns(mock_school(professors: Professor))
+    @professors = mock('school professors')
+    GreatSchool.expects(:find_by_title!).with('nice').returns(mock_school(professors: @professors))
   end
 
   def test_parent_type_is_the_parent_model_name
-    Professor.stubs(:scoped).returns([])
+    @professors.stubs(:scoped).returns([])
     mock_school.stubs(:class).returns(GreatSchool)
     get :index, params: { school_title: 'nice' }
 
@@ -37,35 +38,35 @@ class CustomizedBelongsToTest < ActionController::TestCase
   end
 
   def test_expose_the_requested_school_with_chosen_instance_variable_on_index
-    Professor.stubs(:scoped).returns([mock_professor])
+    @professors.stubs(:scoped).returns([mock_professor])
     get :index, params: { school_title: 'nice' }
 
     assert_equal mock_school, assigns(:great_school)
   end
 
   def test_expose_the_requested_school_with_chosen_instance_variable_on_show
-    Professor.stubs(:find).returns(mock_professor)
-    get :show, params: { id: 42, school_title: 'nice' }
+    @professors.expects(:find).with('42').returns(mock_professor)
+    get :show, params: { id: '42', school_title: 'nice' }
 
     assert_equal mock_school, assigns(:great_school)
   end
 
   def test_expose_the_requested_school_with_chosen_instance_variable_on_new
-    Professor.stubs(:build).returns(mock_professor)
+    @professors.stubs(:build).returns(mock_professor)
     get :new, params: { school_title: 'nice' }
 
     assert_equal mock_school, assigns(:great_school)
   end
 
   def test_expose_the_requested_school_with_chosen_instance_variable_on_edit
-    Professor.stubs(:find).returns(mock_professor)
-    get :edit, params: { id: 42, school_title: 'nice' }
+    @professors.expects(:find).with('42').returns(mock_professor)
+    get :edit, params: { id: '42', school_title: 'nice' }
 
     assert_equal mock_school, assigns(:great_school)
   end
 
   def test_expose_the_requested_school_with_chosen_instance_variable_on_create
-    Professor.stubs(:build).returns(mock_professor(save: true))
+    @professors.stubs(:build).returns(mock_professor(save: true))
     post :create, params: { school_title: 'nice' }
 
     assert_equal mock_school, assigns(:great_school)
@@ -73,16 +74,16 @@ class CustomizedBelongsToTest < ActionController::TestCase
   end
 
   def test_expose_the_requested_school_with_chosen_instance_variable_on_update
-    Professor.stubs(:find).returns(mock_professor(update: true))
-    put :update, params: { id: 42, school_title: 'nice' }
+    @professors.expects(:find).with('42').returns(mock_professor(update: true))
+    put :update, params: { id: '42', school_title: 'nice' }
 
     assert_equal mock_school, assigns(:great_school)
     assert_redirected_to 'http://test.host/schools/nice/professors/42'
   end
 
   def test_expose_the_requested_school_with_chosen_instance_variable_on_destroy
-    Professor.stubs(:find).returns(mock_professor(destroy: true))
-    delete :destroy, params: { id: 42, school_title: 'nice' }
+    @professors.expects(:find).with('42').returns(mock_professor(destroy: true))
+    delete :destroy, params: { id: '42', school_title: 'nice' }
 
     assert_equal mock_school, assigns(:great_school)
     assert_redirected_to 'http://test.host/schools/nice/professors'

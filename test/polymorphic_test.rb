@@ -42,13 +42,13 @@ class PolymorphicFactoriesTest < ActionController::TestCase
       end
     end
 
+    @employees = mock('factory employees')
     Factory.expects(:find).with('37').returns(mock_factory)
-    mock_factory.expects(:employees).returns(Employee)
-
+    mock_factory.expects(:employees).returns(@employees)
   end
 
   def test_expose_all_employees_as_instance_variable_on_index
-    Employee.expects(:scoped).returns([mock_employee])
+    @employees.expects(:scoped).returns([mock_employee])
     get :index, params: { factory_id: '37' }
 
     assert_equal mock_factory, assigns(:factory)
@@ -56,7 +56,7 @@ class PolymorphicFactoriesTest < ActionController::TestCase
   end
 
   def test_expose_the_requested_employee_on_show
-    Employee.expects(:find).with('42').returns(mock_employee)
+    @employees.expects(:find).with('42').returns(mock_employee)
     get :show, params: { id: '42', factory_id: '37' }
 
     assert_equal mock_factory, assigns(:factory)
@@ -64,7 +64,7 @@ class PolymorphicFactoriesTest < ActionController::TestCase
   end
 
   def test_expose_a_new_employee_on_new
-    Employee.expects(:build).returns(mock_employee)
+    @employees.expects(:build).returns(mock_employee)
     get :new, params: { factory_id: '37' }
 
     assert_equal mock_factory, assigns(:factory)
@@ -72,7 +72,7 @@ class PolymorphicFactoriesTest < ActionController::TestCase
   end
 
   def test_expose_the_requested_employee_on_edit
-    Employee.expects(:find).with('42').returns(mock_employee)
+    @employees.expects(:find).with('42').returns(mock_employee)
     get :edit, params: { id: '42', factory_id: '37' }
 
     assert_equal mock_factory, assigns(:factory)
@@ -81,7 +81,7 @@ class PolymorphicFactoriesTest < ActionController::TestCase
   end
 
   def test_expose_a_newly_create_employee_on_create
-    Employee.expects(:build).with(build_parameters({'these' => 'params'})).returns(mock_employee(save: true))
+    @employees.expects(:build).with(build_parameters({'these' => 'params'})).returns(mock_employee(save: true))
     post :create, params: { factory_id: '37', employee: {these: 'params'} }
 
     assert_equal mock_factory, assigns(:factory)
@@ -90,7 +90,7 @@ class PolymorphicFactoriesTest < ActionController::TestCase
   end
 
   def test_update_the_requested_object_on_update
-    Employee.expects(:find).with('42').returns(mock_employee)
+    @employees.expects(:find).with('42').returns(mock_employee)
     mock_employee.expects(:update).with(build_parameters({'these' => 'params'})).returns(true)
     put :update, params: { id: '42', factory_id: '37', employee: {these: 'params'} }
 
@@ -100,7 +100,7 @@ class PolymorphicFactoriesTest < ActionController::TestCase
   end
 
   def test_the_requested_employee_is_destroyed_on_destroy
-    Employee.expects(:find).with('42').returns(mock_employee)
+    @employees.expects(:find).with('42').returns(mock_employee)
     mock_employee.expects(:destroy)
     delete :destroy, params: { id: '42', factory_id: '37' }
 
@@ -110,7 +110,7 @@ class PolymorphicFactoriesTest < ActionController::TestCase
   end
 
   def test_polymorphic_helpers
-    Employee.expects(:scoped).returns([mock_employee])
+    @employees.expects(:scoped).returns([mock_employee])
     get :index, params: { factory_id: '37' }
 
     assert @controller.send(:parent?)
@@ -146,13 +146,13 @@ class PolymorphicCompanyTest < ActionController::TestCase
       end
     end
 
+    @employees = mock('company employees')
     Company.expects(:find).with('37').returns(mock_company)
-    mock_company.expects(:employees).returns(Employee)
-
+    mock_company.expects(:employees).returns(@employees)
   end
 
   def test_expose_all_employees_as_instance_variable_on_index
-    Employee.expects(:scoped).returns([mock_employee])
+    @employees.expects(:scoped).returns([mock_employee])
     get :index, params: { company_id: '37' }
 
     assert_equal mock_company, assigns(:company)
@@ -160,7 +160,7 @@ class PolymorphicCompanyTest < ActionController::TestCase
   end
 
   def test_expose_the_requested_employee_on_show
-    Employee.expects(:find).with('42').returns(mock_employee)
+    @employees.expects(:find).with('42').returns(mock_employee)
     get :show, params: { id: '42', company_id: '37' }
 
     assert_equal mock_company, assigns(:company)
@@ -168,7 +168,7 @@ class PolymorphicCompanyTest < ActionController::TestCase
   end
 
   def test_expose_a_new_employee_on_new
-    Employee.expects(:build).returns(mock_employee)
+    @employees.expects(:build).returns(mock_employee)
     get :new, params: { company_id: '37' }
 
     assert_equal mock_company, assigns(:company)
@@ -176,7 +176,7 @@ class PolymorphicCompanyTest < ActionController::TestCase
   end
 
   def test_expose_the_requested_employee_on_edit
-    Employee.expects(:find).with('42').returns(mock_employee)
+    @employees.expects(:find).with('42').returns(mock_employee)
     get :edit, params: { id: '42', company_id: '37' }
 
     assert_equal mock_company, assigns(:company)
@@ -185,7 +185,7 @@ class PolymorphicCompanyTest < ActionController::TestCase
   end
 
   def test_expose_a_newly_create_employee_on_create
-    Employee.expects(:build).with(build_parameters({'these' => 'params'})).returns(mock_employee(save: true))
+    @employees.expects(:build).with(build_parameters({'these' => 'params'})).returns(mock_employee(save: true))
     post :create, params: { company_id: '37', employee: {these: 'params'} }
 
     assert_equal mock_company, assigns(:company)
@@ -194,7 +194,7 @@ class PolymorphicCompanyTest < ActionController::TestCase
   end
 
   def test_update_the_requested_object_on_update
-    Employee.expects(:find).with('42').returns(mock_employee)
+    @employees.expects(:find).with('42').returns(mock_employee)
     mock_employee.expects(:update).with(build_parameters({'these' => 'params'})).returns(true)
     put :update, params: { id: '42', company_id: '37', employee: {these: 'params'} }
 
@@ -204,7 +204,7 @@ class PolymorphicCompanyTest < ActionController::TestCase
   end
 
   def test_the_requested_employee_is_destroyed_on_destroy
-    Employee.expects(:find).with('42').returns(mock_employee)
+    @employees.expects(:find).with('42').returns(mock_employee)
     mock_employee.expects(:destroy)
     delete :destroy, params: { id: '42', company_id: '37' }
 
@@ -214,7 +214,7 @@ class PolymorphicCompanyTest < ActionController::TestCase
   end
 
   def test_polymorphic_helpers
-    Employee.expects(:scoped).returns([mock_employee])
+    @employees.expects(:scoped).returns([mock_employee])
     get :index, params: { company_id: '37' }
 
     assert @controller.send(:parent?)

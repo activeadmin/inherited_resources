@@ -23,12 +23,13 @@ class BelongsToTest < ActionController::TestCase
       end
     end
 
+    @comments = mock('article comments')
     Article.expects(:find).with('37').returns(mock_article)
-    mock_article.expects(:comments).returns(Comment)
+    mock_article.expects(:comments).returns(@comments)
   end
 
   def test_expose_all_comments_as_instance_variable_on_index
-    Comment.expects(:scoped).returns([mock_comment])
+    @comments.expects(:scoped).returns([mock_comment])
     get :index, params: { article_id: '37' }
 
     assert_equal mock_article, assigns(:article)
@@ -36,7 +37,7 @@ class BelongsToTest < ActionController::TestCase
   end
 
   def test_expose_the_requested_comment_on_show
-    Comment.expects(:find).with('42').returns(mock_comment)
+    @comments.expects(:find).with('42').returns(mock_comment)
     get :show, params: { id: '42', article_id: '37' }
 
     assert_equal mock_article, assigns(:article)
@@ -44,7 +45,7 @@ class BelongsToTest < ActionController::TestCase
   end
 
   def test_expose_a_new_comment_on_new
-    Comment.expects(:build).returns(mock_comment)
+    @comments.expects(:build).returns(mock_comment)
     get :new, params: { article_id: '37' }
 
     assert_equal mock_article, assigns(:article)
@@ -52,7 +53,7 @@ class BelongsToTest < ActionController::TestCase
   end
 
   def test_expose_the_requested_comment_on_edit
-    Comment.expects(:find).with('42').returns(mock_comment)
+    @comments.expects(:find).with('42').returns(mock_comment)
     get :edit, params: { id: '42', article_id: '37' }
 
     assert_equal mock_article, assigns(:article)
@@ -60,7 +61,7 @@ class BelongsToTest < ActionController::TestCase
   end
 
   def test_expose_a_newly_create_comment_on_create
-    Comment.expects(:build).with(build_parameters({'these' => 'params'})).returns(mock_comment(save: true))
+    @comments.expects(:build).with(build_parameters({'these' => 'params'})).returns(mock_comment(save: true))
     post :create, params: { article_id: '37', comment: {these: 'params'} }
 
     assert_equal mock_article, assigns(:article)
@@ -69,7 +70,7 @@ class BelongsToTest < ActionController::TestCase
   end
 
   def test_update_the_requested_object_on_update
-    Comment.expects(:find).with('42').returns(mock_comment)
+    @comments.expects(:find).with('42').returns(mock_comment)
     mock_comment.expects(:update).with(build_parameters({'these' => 'params'})).returns(true)
     put :update, params: { id: '42', article_id: '37', comment: {these: 'params'} }
 
@@ -79,7 +80,7 @@ class BelongsToTest < ActionController::TestCase
   end
 
   def test_the_requested_comment_is_destroyed_on_destroy
-    Comment.expects(:find).with('42').returns(mock_comment)
+    @comments.expects(:find).with('42').returns(mock_comment)
     mock_comment.expects(:destroy)
     delete :destroy, params: { id: '42', article_id: '37' }
 
@@ -93,7 +94,7 @@ class BelongsToTest < ActionController::TestCase
   end
 
   def test_helpers
-    Comment.expects(:scoped).returns([mock_comment])
+    @comments.expects(:scoped).returns([mock_comment])
     get :index, params: { article_id: '37' }
 
     assert_includes helper_methods, 'parent?'
@@ -139,26 +140,27 @@ class BelongsToWithRedirectsTest < ActionController::TestCase
       end
     end
 
+    @replies = mock('article replies')
     Article.expects(:find).with('37').returns(mock_article)
-    mock_article.expects(:replies).returns(Reply)
+    mock_article.expects(:replies).returns(@replies)
   end
 
   def test_redirect_to_the_article_on_create_if_show_and_index_undefined
-    Reply.expects(:build).with(build_parameters({'these' => 'params'})).returns(mock_reply(save: true))
+    @replies.expects(:build).with(build_parameters({'these' => 'params'})).returns(mock_reply(save: true))
     post :create, params: { article_id: '37', reply: { these: 'params' } }
 
     assert_redirected_to 'http://test.host/articles/37'
   end
 
   def test_redirect_to_the_article_on_update_if_show_and_index_undefined
-    Reply.stubs(:find).returns(mock_reply(update: true))
+    @replies.expects(:find).with('42').returns(mock_reply(update: true))
     put :update, params: { id: '42', article_id: '37', reply: { these: 'params' } }
 
     assert_redirected_to 'http://test.host/articles/37'
   end
 
   def test_redirect_to_the_article_on_destroy_if_show_and_index_undefined
-    Reply.expects(:find).with('42').returns(mock_reply)
+    @replies.expects(:find).with('42').returns(mock_reply)
     mock_reply.expects(:destroy)
     delete :destroy, params: { id: '42', article_id: '37' }
 

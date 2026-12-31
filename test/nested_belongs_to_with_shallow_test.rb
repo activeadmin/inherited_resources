@@ -28,15 +28,18 @@ class NestedBelongsToWithShallowTest < ActionController::TestCase
 
     mock_shelf.expects(:dresser).returns(mock_dresser)
 
+    shelves = mock('dresser shelves')
     Dresser.expects(:find).with('13').returns(mock_dresser)
-    mock_dresser.expects(:shelves).returns(Shelf)
-    mock_shelf.expects(:plates).returns(Plate)
+    mock_dresser.expects(:shelves).returns(shelves)
+    shelves.expects(:find).with('37').returns(mock_shelf)
 
+    @plates = mock('shelf plates')
+    mock_shelf.expects(:plates).returns(@plates)
   end
 
   def test_assigns_dresser_and_shelf_and_plate_on_index
-    Shelf.expects(:find).with('37').twice.returns(mock_shelf)
-    Plate.expects(:scoped).returns([mock_plate])
+    Shelf.expects(:find).with('37').returns(mock_shelf)
+    @plates.expects(:scoped).returns([mock_plate])
     get :index, params: { shelf_id: '37' }
 
     assert_equal mock_dresser, assigns(:dresser)
@@ -54,8 +57,8 @@ class NestedBelongsToWithShallowTest < ActionController::TestCase
   end
 
   def test_assigns_dresser_and_shelf_and_plate_on_new
-    Plate.expects(:build).returns(mock_plate)
-    Shelf.expects(:find).with('37').twice.returns(mock_shelf)
+    @plates.expects(:build).returns(mock_plate)
+    Shelf.expects(:find).with('37').returns(mock_shelf)
     get :new, params: { shelf_id: '37' }
 
     assert_equal mock_dresser, assigns(:dresser)
@@ -73,9 +76,9 @@ class NestedBelongsToWithShallowTest < ActionController::TestCase
   end
 
   def test_assigns_dresser_and_shelf_and_plate_on_create
-    Shelf.expects(:find).with('37').twice.returns(mock_shelf)
+    Shelf.expects(:find).with('37').returns(mock_shelf)
 
-    Plate.expects(:build).with(build_parameters({'these' => 'params'})).returns(mock_plate)
+    @plates.expects(:build).with(build_parameters({'these' => 'params'})).returns(mock_plate)
     mock_plate.expects(:save).returns(true)
     post :create, params: { shelf_id: '37', plate: {these: 'params'} }
 
@@ -109,11 +112,12 @@ class NestedBelongsToWithShallowTest < ActionController::TestCase
 
   protected
 
+    # The plate is found by its id alone to get to the shelf, and then again
+    # through the shelf's plates.
     def should_find_parents
       Plate.expects(:find).with('42').returns(mock_plate)
       mock_plate.expects(:shelf).returns(mock_shelf)
-      Plate.expects(:find).with('42').returns(mock_plate)
-      Shelf.expects(:find).with('37').returns(mock_shelf)
+      @plates.expects(:find).with('42').returns(mock_plate)
     end
 
     def mock_dresser(stubs={})

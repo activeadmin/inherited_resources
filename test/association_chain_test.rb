@@ -36,21 +36,23 @@ class BeginOfAssociationChainTest < ActionController::TestCase
       resources :pets
     end
 
-    @controller.current_user = mock()
+    @pets = mock('user pets')
+    @controller.current_user = mock('user')
   end
 
   def test_begin_of_association_chain_is_called_on_index
-    @controller.current_user.expects(:pets).returns(Pet)
-    Pet.expects(:all).returns(mock_pet)
+    @controller.current_user.expects(:pets).returns(@pets)
+    @pets.expects(:all).returns([mock_pet])
     get :index
 
     assert_response :success
+    assert_equal [mock_pet], assigns(:pets)
     assert_equal 'Index HTML', @response.body.strip
   end
 
   def test_begin_of_association_chain_is_called_on_new
-    @controller.current_user.expects(:pets).returns(Pet)
-    Pet.expects(:build).returns(mock_pet)
+    @controller.current_user.expects(:pets).returns(@pets)
+    @pets.expects(:build).returns(mock_pet)
     get :new
 
     assert_response :success
@@ -58,17 +60,17 @@ class BeginOfAssociationChainTest < ActionController::TestCase
   end
 
   def test_begin_of_association_chain_is_called_on_show
-    @controller.current_user.expects(:pets).returns(Pet)
-    Pet.expects(:find).with('47').returns(mock_pet)
+    @controller.current_user.expects(:pets).returns(@pets)
+    @pets.expects(:find).with('47').returns(mock_pet)
     get :show, params: { id: '47' }
 
     assert_response :success
+    assert_equal mock_pet, assigns(:pet)
     assert_equal 'Show HTML', @response.body.strip
   end
 
   def test_instance_variable_should_not_be_set_if_already_defined
     @controller.current_user.expects(:pets).never
-    Pet.expects(:find).never
     get :edit, params: { id: '47' }
 
     assert_response :success
@@ -76,16 +78,16 @@ class BeginOfAssociationChainTest < ActionController::TestCase
   end
 
   def test_model_is_not_initialized_with_nil
-    @controller.current_user.expects(:pets).returns(Pet)
-    Pet.expects(:build).with({}).returns(mock_pet)
+    @controller.current_user.expects(:pets).returns(@pets)
+    @pets.expects(:build).with({}).returns(mock_pet)
     get :new
 
     assert_equal mock_pet, assigns(:pet)
   end
 
   def test_begin_of_association_chain_is_included_in_chain
-    @controller.current_user.expects(:pets).returns(Pet)
-    Pet.expects(:build).with({}).returns(mock_pet)
+    @controller.current_user.expects(:pets).returns(@pets)
+    @pets.expects(:build).with({}).returns(mock_pet)
     get :new
 
     assert_equal [@controller.current_user], @controller.send(:association_chain)
@@ -115,8 +117,8 @@ class AssociationChainTest < ActionController::TestCase
 
   def test_parent_is_added_to_association_chain
     Pet.expects(:find).with('37').returns(mock_pet)
-    mock_pet.expects(:puppets).returns(Puppet)
-    Puppet.expects(:find).with('42').returns(mock_puppet)
+    mock_pet.expects(:puppets).returns(puppets = mock('pet puppets'))
+    puppets.expects(:find).with('42').returns(mock_puppet)
     mock_puppet.expects(:destroy)
     delete :destroy, params: { id: '42', pet_id: '37' }
 
