@@ -56,8 +56,6 @@ class NestedSingletonTest < ActionController::TestCase
   end
 
   def test_does_not_break_parent_controller
-    #this is kind of tacky, but seems to work
-    old_controller = @controller
     @controller = VenueController.new
     Party.expects(:find).with('37').returns(mock_party)
     mock_party.expects(:venue).returns(mock_venue)
@@ -65,13 +63,9 @@ class NestedSingletonTest < ActionController::TestCase
 
     assert_equal mock_party, assigns(:party)
     assert_equal mock_venue, assigns(:venue)
-  ensure
-    @controller = old_controller
   end
 
   def test_does_not_break_child_controller
-    #this is kind of tacky, but seems to work
-    old_controller = @controller
     @controller = GeolocationController.new
     Party.expects(:find).with('37').returns(mock_party)
     mock_party.expects(:venue).returns(mock_venue)
@@ -83,8 +77,6 @@ class NestedSingletonTest < ActionController::TestCase
     assert_equal mock_venue, assigns(:venue)
     assert_equal mock_address, assigns(:address)
     assert_equal mock_geolocation, assigns(:geolocation)
-  ensure
-    @controller = old_controller
   end
 
   def test_expose_a_new_address_on_new
