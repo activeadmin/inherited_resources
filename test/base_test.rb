@@ -211,6 +211,15 @@ class CreateActionBaseTest < ActionController::TestCase
     assert_redirected_to 'http://test.host/users/42'
   end
 
+  def test_create_saves_the_user_that_was_already_assigned
+    User.expects(:new).never
+    @controller.instance_variable_set(:@user, mock_user(save: true))
+    post :create, params: { user: {these: 'params'} }
+
+    assert_equal mock_user, assigns(:user)
+    assert_redirected_to 'http://test.host/users/42'
+  end
+
   def test_show_flash_message_when_success
     User.stubs(:new).returns(mock_user(save: true))
     post :create

@@ -37,6 +37,14 @@ class SingletonTest < ActionController::TestCase
     assert_equal mock_manager, assigns(:manager)
   end
 
+  def test_the_manager_is_fetched_only_once
+    Store.expects(:find).with('37').returns(mock_store)
+    mock_store.expects(:manager).once.returns(mock_manager)
+    get :show, params: { store_id: '37' }
+
+    assert_same mock_manager, @controller.send(:resource)
+  end
+
   def test_expose_a_new_manager_on_new
     Store.expects(:find).with('37').returns(mock_store)
     mock_store.expects(:build_manager).returns(mock_manager)
