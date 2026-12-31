@@ -68,6 +68,7 @@ class DefaultsTest < ActionController::TestCase
     post :create, params: { malarz: {these: 'params'} }
 
     assert_equal mock_painter, assigns(:malarz)
+    assert_redirected_to 'http://test.host/painters/forty_two'
   end
 
   def test_update_the_requested_object
@@ -76,6 +77,7 @@ class DefaultsTest < ActionController::TestCase
     put :update, params: { id: 'forty_two', malarz: {these: 'params'} }
 
     assert_equal mock_painter, assigns(:malarz)
+    assert_redirected_to 'http://test.host/painters/forty_two'
   end
 
   def test_the_requested_painter_is_destroyed
@@ -84,12 +86,13 @@ class DefaultsTest < ActionController::TestCase
     delete :destroy, params: { id: 'forty_two' }
 
     assert_equal mock_painter, assigns(:malarz)
+    assert_redirected_to 'http://test.host/painters'
   end
 
   protected
 
     def mock_painter(stubs={})
-      @mock_painter ||= mock(stubs)
+      @mock_painter ||= mock_record('forty_two', stubs)
     end
 
     def build_parameters(hash)
@@ -155,6 +158,7 @@ class DefaultsNamespaceTest < ActionController::TestCase
     post :create, params: { lecturer: {these: 'params'} }
 
     assert_equal mock_lecturer, assigns(:lecturer)
+    assert_redirected_to 'http://test.host/university/lecturers/forty_two'
   end
 
   def test_update_the_lecturer
@@ -163,6 +167,7 @@ class DefaultsNamespaceTest < ActionController::TestCase
     put :update, params: { id: 'forty_two', lecturer: {these: 'params'} }
 
     assert_equal mock_lecturer, assigns(:lecturer)
+    assert_redirected_to 'http://test.host/university/lecturers/forty_two'
   end
 
   def test_the_requested_lecturer_is_destroyed
@@ -171,12 +176,13 @@ class DefaultsNamespaceTest < ActionController::TestCase
     delete :destroy, params: { id: 'forty_two' }
 
     assert_equal mock_lecturer, assigns(:lecturer)
+    assert_redirected_to 'http://test.host/university/lecturers'
   end
 
   protected
 
     def mock_lecturer(stubs={})
-      @mock_lecturer ||= mock(stubs)
+      @mock_lecturer ||= mock_record('forty_two', stubs)
     end
 
     def build_parameters(hash)

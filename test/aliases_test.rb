@@ -89,7 +89,6 @@ class AliasesTest < ActionController::TestCase
 
   def test_is_not_redirected_on_create_with_success_if_success_block_is_given
     Student.stubs(:new).returns(mock_student(save: true))
-    @controller.stubs(:resource_url).returns('http://test.host/')
     post :create
 
     assert_response :success
@@ -99,7 +98,6 @@ class AliasesTest < ActionController::TestCase
   def test_dumb_responder_quietly_receives_everything_on_failure
     @request.accept = 'text/html'
     Student.stubs(:new).returns(mock_student(save: false, errors: {some: :error}))
-    @controller.stubs(:resource_url).returns('http://test.host/')
     post :create
 
     assert_response :unprocessable_entity
@@ -109,7 +107,6 @@ class AliasesTest < ActionController::TestCase
   def test_html_is_the_default_when_only_xml_is_overwritten
     @request.accept = '*/*'
     Student.stubs(:new).returns(mock_student(save: false, errors: {some: :error}))
-    @controller.stubs(:resource_url).returns('http://test.host/')
     post :create
 
     assert_response :unprocessable_entity
@@ -126,10 +123,10 @@ class AliasesTest < ActionController::TestCase
 
   def test_dumb_responder_quietly_receives_everything_on_success
     Student.stubs(:find).returns(mock_student(update: true))
-    @controller.stubs(:resource_url).returns('http://test.host/')
     put :update, params: { id: '42', student: {these: 'params'} }
 
     assert_equal mock_student, assigns(:student)
+    assert_redirected_to 'http://test.host/students/42'
   end
 
   def test_block_is_called_when_student_is_destroyed
@@ -154,7 +151,7 @@ class AliasesTest < ActionController::TestCase
 
     def mock_student(expectations={})
       @mock_student ||= begin
-        student = mock(expectations.except(:errors))
+        student = mock_record('42', expectations.except(:errors))
         student.stubs(:class).returns(Student)
         student.stubs(:errors).returns(expectations.fetch(:errors, {}))
         student

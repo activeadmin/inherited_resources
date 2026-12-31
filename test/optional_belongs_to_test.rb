@@ -5,12 +5,11 @@ class Brand
 end
 
 class Category
+  include ActiveModel::Model
 end
 
 class Product
-  def self.human_name
-    'Product'
-  end
+  include ActiveModel::Model
 end
 
 class ProductsController < InheritedResources::Base
@@ -23,9 +22,10 @@ class OptionalTest < ActionController::TestCase
   def setup
     draw_routes do
       resources :products
+      resources :categories do
+        resources :products
+      end
     end
-
-    @controller.stubs(:resource_url).returns('/')
   end
 
   def test_expose_all_products_as_instance_variable_with_category
@@ -108,6 +108,7 @@ class OptionalTest < ActionController::TestCase
 
     assert_equal mock_category, assigns(:category)
     assert_equal mock_product, assigns(:product)
+    assert_redirected_to 'http://test.host/categories/37/products/42'
   end
 
   def test_expose_a_newly_create_product_without_category
@@ -116,6 +117,7 @@ class OptionalTest < ActionController::TestCase
 
     assert_nil assigns(:category)
     assert_equal mock_product, assigns(:product)
+    assert_redirected_to 'http://test.host/products/42'
   end
 
   def test_update_the_requested_object_with_category
@@ -128,6 +130,7 @@ class OptionalTest < ActionController::TestCase
 
     assert_equal mock_category, assigns(:category)
     assert_equal mock_product, assigns(:product)
+    assert_redirected_to 'http://test.host/categories/37/products/42'
   end
 
   def test_update_the_requested_object_without_category
@@ -138,6 +141,7 @@ class OptionalTest < ActionController::TestCase
 
     assert_nil assigns(:category)
     assert_equal mock_product, assigns(:product)
+    assert_redirected_to 'http://test.host/products/42'
   end
 
   def test_the_requested_product_is_destroyed_with_category
@@ -145,23 +149,23 @@ class OptionalTest < ActionController::TestCase
     mock_category.expects(:products).returns(Product)
     Product.expects(:find).with('42').returns(mock_product)
     mock_product.expects(:destroy).returns(true)
-    @controller.expects(:collection_url).returns('/')
 
     delete :destroy, params: { id: '42', category_id: '37' }
 
     assert_equal mock_category, assigns(:category)
     assert_equal mock_product, assigns(:product)
+    assert_redirected_to 'http://test.host/categories/37/products'
   end
 
   def test_the_requested_product_is_destroyed_without_category
     Product.expects(:find).with('42').returns(mock_product)
     mock_product.expects(:destroy).returns(true)
-    @controller.expects(:collection_url).returns('/')
 
     delete :destroy, params: { id: '42' }
 
     assert_nil assigns(:category)
     assert_equal mock_product, assigns(:product)
+    assert_redirected_to 'http://test.host/products'
   end
 
   def test_polymorphic_helpers
@@ -179,11 +183,11 @@ class OptionalTest < ActionController::TestCase
   protected
 
     def mock_category(stubs={})
-      @mock_category ||= mock(stubs)
+      @mock_category ||= mock_record('37', stubs, Category)
     end
 
     def mock_product(stubs={})
-      @mock_product ||= mock(stubs)
+      @mock_product ||= mock_record('42', stubs, Product)
     end
 
     def build_parameters(hash)

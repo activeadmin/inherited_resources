@@ -59,4 +59,20 @@ class ActiveSupport::TestCase
       class_eval(&body) if body
     end
   end
+
+  # Builds a mock that Rails can generate URLs for, so tests can assert where a
+  # controller redirects to. Polymorphic URLs also need the model, because their
+  # route names are derived from it.
+  def mock_record(id, expectations = {}, model = nil)
+    mock(expectations).tap do |record|
+      record.stubs(:to_param).returns(id)
+
+      if model
+        record.stubs(:class).returns(model)
+        record.stubs(:model_name).returns(model.model_name)
+        record.stubs(:to_model).returns(record)
+        record.stubs(:persisted?).returns(true)
+      end
+    end
+  end
 end

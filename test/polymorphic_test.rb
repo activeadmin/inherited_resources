@@ -2,9 +2,11 @@
 require 'test_helper'
 
 class Factory
+  include ActiveModel::Model
 end
 
 class Company
+  include ActiveModel::Model
 end
 
 class Photographer
@@ -14,9 +16,7 @@ class Photo
 end
 
 class Employee
-  def self.human_name
-    'Employee'
-  end
+  include ActiveModel::Model
 end
 
 class EmployeesController < InheritedResources::Base
@@ -37,14 +37,14 @@ class PolymorphicFactoriesTest < ActionController::TestCase
 
   def setup
     draw_routes do
-      resources :employees
+      resources :factories do
+        resources :employees
+      end
     end
 
     Factory.expects(:find).with('37').returns(mock_factory)
     mock_factory.expects(:employees).returns(Employee)
 
-    @controller.stubs(:resource_url).returns('/')
-    @controller.stubs(:collection_url).returns('/')
   end
 
   def test_expose_all_employees_as_instance_variable_on_index
@@ -86,6 +86,7 @@ class PolymorphicFactoriesTest < ActionController::TestCase
 
     assert_equal mock_factory, assigns(:factory)
     assert_equal mock_employee, assigns(:employee)
+    assert_redirected_to 'http://test.host/factories/37/employees/42'
   end
 
   def test_update_the_requested_object_on_update
@@ -95,6 +96,7 @@ class PolymorphicFactoriesTest < ActionController::TestCase
 
     assert_equal mock_factory, assigns(:factory)
     assert_equal mock_employee, assigns(:employee)
+    assert_redirected_to 'http://test.host/factories/37/employees/42'
   end
 
   def test_the_requested_employee_is_destroyed_on_destroy
@@ -104,11 +106,10 @@ class PolymorphicFactoriesTest < ActionController::TestCase
 
     assert_equal mock_factory, assigns(:factory)
     assert_equal mock_employee, assigns(:employee)
+    assert_redirected_to 'http://test.host/factories/37/employees'
   end
 
   def test_polymorphic_helpers
-    mock_factory.stubs(:class).returns(Factory)
-
     Employee.expects(:scoped).returns([mock_employee])
     get :index, params: { factory_id: '37' }
 
@@ -123,11 +124,11 @@ class PolymorphicFactoriesTest < ActionController::TestCase
   protected
 
     def mock_factory(stubs={})
-      @mock_factory ||= mock(stubs)
+      @mock_factory ||= mock_record('37', stubs, Factory)
     end
 
     def mock_employee(stubs={})
-      @mock_employee ||= mock(stubs)
+      @mock_employee ||= mock_record('42', stubs, Employee)
     end
 
     def build_parameters(hash)
@@ -140,14 +141,14 @@ class PolymorphicCompanyTest < ActionController::TestCase
 
   def setup
     draw_routes do
-      resources :employees
+      resources :companies do
+        resources :employees
+      end
     end
 
     Company.expects(:find).with('37').returns(mock_company)
     mock_company.expects(:employees).returns(Employee)
 
-    @controller.stubs(:resource_url).returns('/')
-    @controller.stubs(:collection_url).returns('/')
   end
 
   def test_expose_all_employees_as_instance_variable_on_index
@@ -189,6 +190,7 @@ class PolymorphicCompanyTest < ActionController::TestCase
 
     assert_equal mock_company, assigns(:company)
     assert_equal mock_employee, assigns(:employee)
+    assert_redirected_to 'http://test.host/companies/37/employees/42'
   end
 
   def test_update_the_requested_object_on_update
@@ -198,6 +200,7 @@ class PolymorphicCompanyTest < ActionController::TestCase
 
     assert_equal mock_company, assigns(:company)
     assert_equal mock_employee, assigns(:employee)
+    assert_redirected_to 'http://test.host/companies/37/employees/42'
   end
 
   def test_the_requested_employee_is_destroyed_on_destroy
@@ -207,11 +210,10 @@ class PolymorphicCompanyTest < ActionController::TestCase
 
     assert_equal mock_company, assigns(:company)
     assert_equal mock_employee, assigns(:employee)
+    assert_redirected_to 'http://test.host/companies/37/employees'
   end
 
   def test_polymorphic_helpers
-    mock_company.stubs(:class).returns(Company)
-
     Employee.expects(:scoped).returns([mock_employee])
     get :index, params: { company_id: '37' }
 
@@ -226,11 +228,11 @@ class PolymorphicCompanyTest < ActionController::TestCase
   protected
 
     def mock_company(stubs={})
-      @mock_company ||= mock(stubs)
+      @mock_company ||= mock_record('37', stubs, Company)
     end
 
     def mock_employee(stubs={})
-      @mock_employee ||= mock(stubs)
+      @mock_employee ||= mock_record('42', stubs, Employee)
     end
 
     def build_parameters(hash)

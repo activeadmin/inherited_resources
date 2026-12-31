@@ -39,11 +39,14 @@ class NestedModelWithShallowTest < ActionController::TestCase
 
   def setup
     draw_routes do
-      resources :groups
+      resources :subfaculties, shallow: true do
+        resources :specialities do
+          resources :groups
+        end
+      end
     end
 
     mock_speciality.expects(:subfaculty).returns(mock_subfaculty)
-    mock_subfaculty.expects(:to_param).returns('13')
 
     Subfaculty.expects(:find).with('13').returns(mock_subfaculty)
     mock_subfaculty.expects(:specialities).returns(Speciality)
@@ -65,6 +68,7 @@ class NestedModelWithShallowTest < ActionController::TestCase
     post :create, params: { speciality_id: '37', group: {'these' => 'params'} }
 
     assert_equal mock_group, assigns(:group)
+    assert_redirected_to 'http://test.host/groups/forty_two'
   end
 
   def test_expose_a_update_group_with_speciality
@@ -73,6 +77,7 @@ class NestedModelWithShallowTest < ActionController::TestCase
     post :update, params: { id: 'forty_two', group: {'these' => 'params'} }
 
     assert_equal mock_group, assigns(:group)
+    assert_redirected_to 'http://test.host/groups/forty_two'
   end
 
   protected
@@ -80,21 +85,20 @@ class NestedModelWithShallowTest < ActionController::TestCase
     def should_find_parents
       Plan::Group.expects(:find_by_slug).with('forty_two').returns(mock_group)
       mock_group.expects(:speciality).returns(mock_speciality)
-      mock_speciality.expects(:to_param).returns('37')
       Plan::Group.expects(:find_by_slug).with('forty_two').returns(mock_group)
       Speciality.expects(:find).with('37').returns(mock_speciality)
     end
 
     def mock_group(stubs={})
-      @mock_group ||= mock(stubs)
+      @mock_group ||= mock_record('forty_two', stubs)
     end
 
     def mock_speciality(stubs={})
-      @mock_speciality ||= mock(stubs)
+      @mock_speciality ||= mock_record('37', stubs)
     end
 
     def mock_subfaculty(stubs={})
-      @mock_subfaculty ||= mock(stubs)
+      @mock_subfaculty ||= mock_record('13', stubs)
     end
 
     def build_parameters(hash)
@@ -111,7 +115,6 @@ class TwoNestedModelWithShallowTest < ActionController::TestCase
     end
 
     mock_speciality.expects(:subfaculty).returns(mock_subfaculty)
-    mock_subfaculty.expects(:to_param).returns('13')
     Subfaculty.expects(:find).with('13').returns(mock_subfaculty)
     mock_subfaculty.expects(:specialities).returns(Speciality)
     mock_speciality.expects(:groups).returns(Plan::Group)
@@ -134,13 +137,12 @@ class TwoNestedModelWithShallowTest < ActionController::TestCase
       mock_group.expects(:speciality).returns(mock_speciality)
       mock_group.expects(:educations).returns(mock_education)
       mock_education.expects(:build).returns(mock_education)
-      mock_speciality.expects(:to_param).returns('37')
       Plan::Group.expects(:find_by_slug).with('forty_two').returns(mock_group)
       Speciality.expects(:find).with('37').returns(mock_speciality)
     end
 
     def mock_group(stubs={})
-      @mock_group ||= mock(stubs)
+      @mock_group ||= mock_record('forty_two', stubs)
     end
 
     def mock_education(stubs={})
@@ -148,10 +150,10 @@ class TwoNestedModelWithShallowTest < ActionController::TestCase
     end
 
     def mock_speciality(stubs={})
-      @mock_speciality ||= mock(stubs)
+      @mock_speciality ||= mock_record('37', stubs)
     end
 
     def mock_subfaculty(stubs={})
-      @mock_subfaculty ||= mock(stubs)
+      @mock_subfaculty ||= mock_record('13', stubs)
     end
 end

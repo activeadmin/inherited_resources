@@ -123,6 +123,7 @@ class NestedSingletonTest < ActionController::TestCase
     assert_equal mock_party, assigns(:party)
     assert_equal mock_venue, assigns(:venue)
     assert_equal mock_address, assigns(:address)
+    assert_redirected_to 'http://test.host/party/37/venue/address'
   end
 
   def test_update_the_requested_object_on_update
@@ -134,25 +135,26 @@ class NestedSingletonTest < ActionController::TestCase
     assert_equal mock_party, assigns(:party)
     assert_equal mock_venue, assigns(:venue)
     assert_equal mock_address, assigns(:address)
+    assert_redirected_to 'http://test.host/party/37/venue/address'
   end
 
   def test_the_requested_address_is_destroyed_on_destroy
     Party.expects(:find).with('37').returns(mock_party)
     mock_party.expects(:venue).returns(mock_venue)
     mock_venue.expects(:address).returns(mock_address)
-    @controller.expects(:parent_url).returns('http://test.host/')
     mock_address.expects(:destroy)
     delete :destroy, params: { party_id: '37' }
 
     assert_equal mock_party, assigns(:party)
     assert_equal mock_venue, assigns(:venue)
     assert_equal mock_address, assigns(:address)
+    assert_redirected_to 'http://test.host/party/37/venue'
   end
 
   protected
 
     def mock_party(stubs={})
-      @mock_party ||= mock('party',stubs)
+      @mock_party ||= mock_record('37', stubs)
     end
 
     def mock_venue(stubs={})

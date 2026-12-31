@@ -19,17 +19,19 @@ class NestedBelongsToWithShallowTest < ActionController::TestCase
 
   def setup
     draw_routes do
-      resources :plates
+      resources :dressers, shallow: true do
+        resources :shelves do
+          resources :plates
+        end
+      end
     end
 
     mock_shelf.expects(:dresser).returns(mock_dresser)
-    mock_dresser.expects(:to_param).returns('13')
 
     Dresser.expects(:find).with('13').returns(mock_dresser)
     mock_dresser.expects(:shelves).returns(Shelf)
     mock_shelf.expects(:plates).returns(Plate)
 
-    @controller.stubs(:collection_url).returns('/')
   end
 
   def test_assigns_dresser_and_shelf_and_plate_on_index
@@ -80,6 +82,7 @@ class NestedBelongsToWithShallowTest < ActionController::TestCase
     assert_equal mock_dresser, assigns(:dresser)
     assert_equal mock_shelf, assigns(:shelf)
     assert_equal mock_plate, assigns(:plate)
+    assert_redirected_to 'http://test.host/plates/42'
   end
 
   def test_assigns_dresser_and_shelf_and_plate_on_update
@@ -90,6 +93,7 @@ class NestedBelongsToWithShallowTest < ActionController::TestCase
     assert_equal mock_dresser, assigns(:dresser)
     assert_equal mock_shelf, assigns(:shelf)
     assert_equal mock_plate, assigns(:plate)
+    assert_redirected_to 'http://test.host/plates/42'
   end
 
   def test_assigns_dresser_and_shelf_and_plate_on_destroy
@@ -100,6 +104,7 @@ class NestedBelongsToWithShallowTest < ActionController::TestCase
     assert_equal mock_dresser, assigns(:dresser)
     assert_equal mock_shelf, assigns(:shelf)
     assert_equal mock_plate, assigns(:plate)
+    assert_redirected_to 'http://test.host/shelves/37/plates'
   end
 
   protected
@@ -107,21 +112,20 @@ class NestedBelongsToWithShallowTest < ActionController::TestCase
     def should_find_parents
       Plate.expects(:find).with('42').returns(mock_plate)
       mock_plate.expects(:shelf).returns(mock_shelf)
-      mock_shelf.expects(:to_param).returns('37')
       Plate.expects(:find).with('42').returns(mock_plate)
       Shelf.expects(:find).with('37').returns(mock_shelf)
     end
 
     def mock_dresser(stubs={})
-      @mock_dresser ||= mock(stubs)
+      @mock_dresser ||= mock_record('13', stubs)
     end
 
     def mock_shelf(stubs={})
-      @mock_shelf ||= mock(stubs)
+      @mock_shelf ||= mock_record('37', stubs)
     end
 
     def mock_plate(stubs={})
-      @mock_plate ||= mock(stubs)
+      @mock_plate ||= mock_record('42', stubs)
     end
 
     def build_parameters(hash)

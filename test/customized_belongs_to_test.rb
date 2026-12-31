@@ -20,11 +20,12 @@ class CustomizedBelongsToTest < ActionController::TestCase
 
   def setup
     draw_routes do
-      resources :professors
+      resources :schools, param: :title do
+        resources :professors
+      end
     end
 
     GreatSchool.expects(:find_by_title!).with('nice').returns(mock_school(professors: Professor))
-    @controller.stubs(:collection_url).returns('/')
   end
 
   def test_parent_type_is_the_parent_model_name
@@ -68,6 +69,7 @@ class CustomizedBelongsToTest < ActionController::TestCase
     post :create, params: { school_title: 'nice' }
 
     assert_equal mock_school, assigns(:great_school)
+    assert_redirected_to 'http://test.host/schools/nice/professors/42'
   end
 
   def test_expose_the_requested_school_with_chosen_instance_variable_on_update
@@ -75,6 +77,7 @@ class CustomizedBelongsToTest < ActionController::TestCase
     put :update, params: { id: 42, school_title: 'nice' }
 
     assert_equal mock_school, assigns(:great_school)
+    assert_redirected_to 'http://test.host/schools/nice/professors/42'
   end
 
   def test_expose_the_requested_school_with_chosen_instance_variable_on_destroy
@@ -82,15 +85,16 @@ class CustomizedBelongsToTest < ActionController::TestCase
     delete :destroy, params: { id: 42, school_title: 'nice' }
 
     assert_equal mock_school, assigns(:great_school)
+    assert_redirected_to 'http://test.host/schools/nice/professors'
   end
 
   protected
 
     def mock_school(stubs={})
-      @mock_school ||= mock(stubs)
+      @mock_school ||= mock_record('nice', stubs)
     end
 
     def mock_professor(stubs={})
-      @mock_professor ||= mock(stubs)
+      @mock_professor ||= mock_record('42', stubs)
     end
 end

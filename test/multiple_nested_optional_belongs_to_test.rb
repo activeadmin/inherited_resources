@@ -2,18 +2,19 @@
 require 'test_helper'
 
 class Mentor
+  include ActiveModel::Model
 end
 
 class Supervisor
+  include ActiveModel::Model
 end
 
 class Contractor
+  include ActiveModel::Model
 end
 
 class Project
-  def self.human_name
-    "Project"
-  end
+  include ActiveModel::Model
 end
 
 class ProjectsController < InheritedResources::Base
@@ -26,10 +27,13 @@ class MultipleNestedOptionalTest < ActionController::TestCase
   def setup
     draw_routes do
       resources :projects
-    end
 
-    @controller.stubs(:resource_url).returns('/')
-    @controller.stubs(:collection_url).returns('/')
+      [:mentors, :supervisors, :contractors].each do |parents|
+        resources parents do
+          resources :projects
+        end
+      end
+    end
   end
 
   # INDEX
@@ -245,6 +249,7 @@ class MultipleNestedOptionalTest < ActionController::TestCase
 
     assert_equal mock_mentor, assigns(:mentor)
     assert_equal mock_project, assigns(:project)
+    assert_redirected_to 'http://test.host/mentors/37/projects/42'
   end
 
   def test_expose_a_newly_created_project_with_supervisor
@@ -255,6 +260,7 @@ class MultipleNestedOptionalTest < ActionController::TestCase
 
     assert_equal mock_supervisor, assigns(:supervisor)
     assert_equal mock_project, assigns(:project)
+    assert_redirected_to 'http://test.host/supervisors/37/projects/42'
   end
 
   def test_expose_a_newly_created_project_with_contractor
@@ -265,9 +271,11 @@ class MultipleNestedOptionalTest < ActionController::TestCase
 
     assert_equal mock_contractor, assigns(:contractor)
     assert_equal mock_project, assigns(:project)
+    assert_redirected_to 'http://test.host/contractors/37/projects/42'
   end
 
   def test_expose_a_newly_created_project_with_supervisor_and_contractor
+    mock_contractor.stubs(:to_param).returns('42')
     Supervisor.expects(:find).with('37').returns(mock_supervisor)
     mock_supervisor.expects(:contractors).returns(contractors_relation)
     contractors_relation.expects(:find).with('42').returns(mock_contractor)
@@ -278,6 +286,7 @@ class MultipleNestedOptionalTest < ActionController::TestCase
     assert_equal mock_supervisor, assigns(:supervisor)
     assert_equal mock_contractor, assigns(:contractor)
     assert_equal mock_project, assigns(:project)
+    assert_redirected_to 'http://test.host/contractors/42/projects/42'
   end
 
   def test_expose_a_newly_created_project_without_parents
@@ -285,6 +294,7 @@ class MultipleNestedOptionalTest < ActionController::TestCase
     post :create, params: { project: { these: 'params' } }
 
     assert_equal mock_project, assigns(:project)
+    assert_redirected_to 'http://test.host/projects/42'
   end
 
   # UPDATE
@@ -297,6 +307,7 @@ class MultipleNestedOptionalTest < ActionController::TestCase
 
     assert_equal mock_mentor, assigns(:mentor)
     assert_equal mock_project, assigns(:project)
+    assert_redirected_to 'http://test.host/mentors/37/projects/42'
   end
 
   def test_update_the_requested_project_with_supervisor
@@ -308,6 +319,7 @@ class MultipleNestedOptionalTest < ActionController::TestCase
 
     assert_equal mock_supervisor, assigns(:supervisor)
     assert_equal mock_project, assigns(:project)
+    assert_redirected_to 'http://test.host/supervisors/37/projects/42'
   end
 
   def test_update_the_requested_project_with_contractor
@@ -319,9 +331,11 @@ class MultipleNestedOptionalTest < ActionController::TestCase
 
     assert_equal mock_contractor, assigns(:contractor)
     assert_equal mock_project, assigns(:project)
+    assert_redirected_to 'http://test.host/contractors/37/projects/42'
   end
 
   def test_update_the_requested_project_with_supervisor_and_contractor
+    mock_contractor.stubs(:to_param).returns('13')
     Supervisor.expects(:find).with('37').returns(mock_supervisor)
     mock_supervisor.expects(:contractors).returns(contractors_relation)
     contractors_relation.expects(:find).with('13').returns(mock_contractor)
@@ -333,6 +347,7 @@ class MultipleNestedOptionalTest < ActionController::TestCase
     assert_equal mock_supervisor, assigns(:supervisor)
     assert_equal mock_contractor, assigns(:contractor)
     assert_equal mock_project, assigns(:project)
+    assert_redirected_to 'http://test.host/contractors/13/projects/42'
   end
 
   # DESTROY
@@ -346,6 +361,7 @@ class MultipleNestedOptionalTest < ActionController::TestCase
 
     assert_equal mock_mentor, assigns(:mentor)
     assert_equal mock_project, assigns(:project)
+    assert_redirected_to 'http://test.host/mentors/37/projects'
   end
 
   def test_the_requested_project_is_destroyed_with_supervisor
@@ -358,6 +374,7 @@ class MultipleNestedOptionalTest < ActionController::TestCase
 
     assert_equal mock_supervisor, assigns(:supervisor)
     assert_equal mock_project, assigns(:project)
+    assert_redirected_to 'http://test.host/supervisors/37/projects'
   end
 
   def test_the_requested_project_is_destroyed_with_contractor
@@ -370,9 +387,11 @@ class MultipleNestedOptionalTest < ActionController::TestCase
 
     assert_equal mock_contractor, assigns(:contractor)
     assert_equal mock_project, assigns(:project)
+    assert_redirected_to 'http://test.host/contractors/37/projects'
   end
 
   def test_the_requested_project_is_destroyed_with_supervisor_and_contractor
+    mock_contractor.stubs(:to_param).returns('13')
     Supervisor.expects(:find).with('37').returns(mock_supervisor)
     mock_supervisor.expects(:contractors).returns(contractors_relation)
     contractors_relation.expects(:find).with('13').returns(mock_contractor)
@@ -385,6 +404,7 @@ class MultipleNestedOptionalTest < ActionController::TestCase
     assert_equal mock_supervisor, assigns(:supervisor)
     assert_equal mock_contractor, assigns(:contractor)
     assert_equal mock_project, assigns(:project)
+    assert_redirected_to 'http://test.host/contractors/13/projects'
   end
 
   def test_the_requested_project_is_destroyed_without_parents
@@ -394,6 +414,7 @@ class MultipleNestedOptionalTest < ActionController::TestCase
     delete :destroy, params: { id: '42' }
 
     assert_equal mock_project, assigns(:project)
+    assert_redirected_to 'http://test.host/projects'
   end
 
   protected
@@ -407,19 +428,19 @@ class MultipleNestedOptionalTest < ActionController::TestCase
     end
 
     def mock_supervisor(stubs={})
-      @mock_supervisor ||= mock(stubs)
+      @mock_supervisor ||= mock_record('37', stubs, Supervisor)
     end
 
     def mock_contractor(stubs={})
-      @mock_contractor ||= mock(stubs)
+      @mock_contractor ||= mock_record('37', stubs, Contractor)
     end
 
     def mock_mentor(stubs={})
-      @mock_mentor ||= mock(stubs)
+      @mock_mentor ||= mock_record('37', stubs, Mentor)
     end
 
     def mock_project(stubs={})
-      @mock_project ||= mock(stubs)
+      @mock_project ||= mock_record('42', stubs, Project)
     end
 
     def build_parameters(hash)

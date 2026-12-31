@@ -18,13 +18,14 @@ class BelongsToWithShallowTest < ActionController::TestCase
 
   def setup
     draw_routes do
-      resources :tags
+      resources :blogs do
+        resources :tags, shallow: true
+      end
     end
 
     Blog.expects(:find_by_slug).with('thirty_seven').returns(mock_blog)
     mock_blog.expects(:tags).returns(Tag)
 
-    @controller.stubs(:collection_url).returns('/')
   end
 
   def test_expose_all_tags_as_instance_variable_on_index
@@ -49,6 +50,7 @@ class BelongsToWithShallowTest < ActionController::TestCase
 
     assert_equal mock_blog, assigns(:blog)
     assert_equal mock_tag, assigns(:tag)
+    assert_redirected_to 'http://test.host/tags/42'
   end
 
   def test_expose_the_requested_tag_on_show
@@ -74,6 +76,7 @@ class BelongsToWithShallowTest < ActionController::TestCase
 
     assert_equal mock_blog, assigns(:blog)
     assert_equal mock_tag, assigns(:tag)
+    assert_redirected_to 'http://test.host/tags/42'
   end
 
   def test_the_requested_tag_is_destroyed_on_destroy
@@ -83,22 +86,22 @@ class BelongsToWithShallowTest < ActionController::TestCase
 
     assert_equal mock_blog, assigns(:blog)
     assert_equal mock_tag, assigns(:tag)
+    assert_redirected_to 'http://test.host/blogs/thirty_seven/tags'
   end
 
   protected
 
     def should_find_parents
       mock_tag.expects(:blog).returns(mock_blog)
-      mock_blog.expects(:to_param).returns('thirty_seven')
       Tag.expects(:find).with('42').twice.returns(mock_tag)
     end
 
     def mock_blog(stubs={})
-      @mock_blog ||= mock(stubs)
+      @mock_blog ||= mock_record('thirty_seven', stubs)
     end
 
     def mock_tag(stubs={})
-      @mock_tag ||= mock(stubs)
+      @mock_tag ||= mock_record('42', stubs)
     end
 
     def build_parameters(hash)

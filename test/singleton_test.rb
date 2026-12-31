@@ -63,6 +63,7 @@ class SingletonTest < ActionController::TestCase
 
     assert_equal mock_store, assigns(:store)
     assert_equal mock_manager, assigns(:manager)
+    assert_redirected_to 'http://test.host/store/37/manager'
   end
 
   def test_update_the_requested_object_on_update
@@ -72,23 +73,24 @@ class SingletonTest < ActionController::TestCase
 
     assert_equal mock_store, assigns(:store)
     assert_equal mock_manager, assigns(:manager)
+    assert_redirected_to 'http://test.host/store/37/manager'
   end
 
   def test_the_requested_manager_is_destroyed_on_destroy
     Store.expects(:find).with('37').returns(mock_store)
     mock_store.expects(:manager).returns(mock_manager)
-    @controller.expects(:parent_url).returns('http://test.host/')
     mock_manager.expects(:destroy)
     delete :destroy, params: { store_id: '37' }
 
     assert_equal mock_store, assigns(:store)
     assert_equal mock_manager, assigns(:manager)
+    assert_redirected_to 'http://test.host/store/37'
   end
 
   protected
 
     def mock_store(stubs={})
-      @mock_store ||= mock(stubs)
+      @mock_store ||= mock_record('37', stubs)
     end
 
     def mock_manager(stubs={})

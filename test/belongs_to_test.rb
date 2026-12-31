@@ -18,7 +18,9 @@ class BelongsToTest < ActionController::TestCase
 
   def setup
     draw_routes do
-      resources :comments, :articles
+      resources :articles do
+        resources :comments
+      end
     end
 
     Article.expects(:find).with('37').returns(mock_article)
@@ -63,6 +65,7 @@ class BelongsToTest < ActionController::TestCase
 
     assert_equal mock_article, assigns(:article)
     assert_equal mock_comment, assigns(:comment)
+    assert_redirected_to 'http://test.host/articles/37/comments/42'
   end
 
   def test_update_the_requested_object_on_update
@@ -72,6 +75,7 @@ class BelongsToTest < ActionController::TestCase
 
     assert_equal mock_article, assigns(:article)
     assert_equal mock_comment, assigns(:comment)
+    assert_redirected_to 'http://test.host/articles/37/comments/42'
   end
 
   def test_the_requested_comment_is_destroyed_on_destroy
@@ -81,6 +85,7 @@ class BelongsToTest < ActionController::TestCase
 
     assert_equal mock_article, assigns(:article)
     assert_equal mock_comment, assigns(:comment)
+    assert_redirected_to 'http://test.host/articles/37/comments'
   end
 
   def helper_methods
@@ -101,11 +106,11 @@ class BelongsToTest < ActionController::TestCase
   protected
 
     def mock_article(stubs={})
-      @mock_article ||= mock(stubs)
+      @mock_article ||= mock_record('37', stubs)
     end
 
     def mock_comment(stubs={})
-      @mock_comment ||= mock(stubs)
+      @mock_comment ||= mock_record('42', stubs)
     end
 
     def build_parameters(hash)
@@ -126,8 +131,12 @@ class BelongsToWithRedirectsTest < ActionController::TestCase
   tests RepliesController
 
   def setup
+    # The routes for show and index exist: it's the controller not having those
+    # actions that sends the redirects to the article.
     draw_routes do
-      resources :replies, :articles
+      resources :articles do
+        resources :replies
+      end
     end
 
     Article.expects(:find).with('37').returns(mock_article)
@@ -135,38 +144,35 @@ class BelongsToWithRedirectsTest < ActionController::TestCase
   end
 
   def test_redirect_to_the_article_on_create_if_show_and_index_undefined
-    @controller.expects(:parent_url).returns('http://test.host/')
     Reply.expects(:build).with(build_parameters({'these' => 'params'})).returns(mock_reply(save: true))
     post :create, params: { article_id: '37', reply: { these: 'params' } }
 
-    assert_redirected_to 'http://test.host/'
+    assert_redirected_to 'http://test.host/articles/37'
   end
 
   def test_redirect_to_the_article_on_update_if_show_and_index_undefined
     Reply.stubs(:find).returns(mock_reply(update: true))
-    @controller.expects(:parent_url).returns('http://test.host/')
     put :update, params: { id: '42', article_id: '37', reply: { these: 'params' } }
 
-    assert_redirected_to 'http://test.host/'
+    assert_redirected_to 'http://test.host/articles/37'
   end
 
   def test_redirect_to_the_article_on_destroy_if_show_and_index_undefined
     Reply.expects(:find).with('42').returns(mock_reply)
     mock_reply.expects(:destroy)
-    @controller.expects(:parent_url).returns('http://test.host/')
     delete :destroy, params: { id: '42', article_id: '37' }
 
-    assert_redirected_to 'http://test.host/'
+    assert_redirected_to 'http://test.host/articles/37'
   end
 
   protected
 
     def mock_article(stubs={})
-      @mock_article ||= mock(stubs)
+      @mock_article ||= mock_record('37', stubs)
     end
 
     def mock_reply(stubs={})
-      @mock_reply ||= mock(stubs)
+      @mock_reply ||= mock_record('42', stubs)
     end
 
     def build_parameters(hash)

@@ -44,7 +44,6 @@ module CarTestHelper
     @controller          = CarsController.new
     @controller.request  = @request  = new_request
     @controller.response = @response = new_response
-    @controller.stubs(:car_url).returns("/")
   end
 
   protected
@@ -59,7 +58,7 @@ module CarTestHelper
 
     def mock_car(expectations={})
       @mock_car ||= begin
-        car = mock(expectations.except(:errors))
+        car = mock_record('42', expectations.except(:errors))
         car.stubs(:class).returns(Car)
         car.stubs(:errors).returns(expectations.fetch(:errors, {}))
         car
@@ -128,10 +127,9 @@ class CreateActionCustomizedBaseTest < ActionController::TestCase
 
   def test_redirect_to_the_created_car
     Car.stubs(:create_new).returns(mock_car(save_successfully: true))
-    @controller.expects(:resource_url).returns('http://test.host/')
     post :create
 
-    assert_redirected_to 'http://test.host/'
+    assert_redirected_to 'http://test.host/cars/42'
   end
 
   def test_render_new_template_when_car_cannot_be_saved
@@ -156,10 +154,9 @@ class UpdateActionCustomizedBaseTest < ActionController::TestCase
 
   def test_redirect_to_the_updated_car
     Car.stubs(:get).returns(mock_car(update_successfully: true))
-    @controller.expects(:resource_url).returns('http://test.host/')
     put :update, params: { id: '42' }
 
-    assert_redirected_to 'http://test.host/'
+    assert_redirected_to 'http://test.host/cars/42'
   end
 
   def test_render_edit_template_when_car_cannot_be_saved
@@ -180,6 +177,7 @@ class DestroyActionCustomizedBaseTest < ActionController::TestCase
     delete :destroy, params: { id: '42' }
 
     assert_equal mock_car, assigns(:car)
+    assert_redirected_to 'http://test.host/cars'
   end
 
   def test_show_flash_message_when_car_can_be_deleted

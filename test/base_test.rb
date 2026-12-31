@@ -18,7 +18,6 @@ module UserTestHelper
     @controller          = @controller_class.new
     @controller.request  = @request = new_request
     @controller.response = @response = new_response
-    @controller.stubs(:user_url).returns("/")
   end
 
   protected
@@ -33,7 +32,7 @@ module UserTestHelper
 
     def mock_user(expectations={})
       @mock_user ||= begin
-        user = mock(expectations.except(:errors))
+        user = mock_record('42', expectations.except(:errors))
         user.stubs(:class).returns(User)
         user.stubs(:errors).returns(expectations.fetch(:errors, {}))
         user.singleton_class.class_eval do
@@ -208,10 +207,10 @@ class CreateActionBaseTest < ActionController::TestCase
 
   def test_redirect_to_the_created_user
     User.stubs(:new).returns(mock_user(save: true))
-    @controller.expects(:resource_url).returns('http://test.host/')
     post :create, format: :html
 
-    assert_redirected_to 'http://test.host/'
+    assert_response :see_other
+    assert_redirected_to 'http://test.host/users/42'
   end
 
   def test_show_flash_message_when_success
@@ -275,19 +274,18 @@ class UpdateActionBaseTest < ActionController::TestCase
 
   def test_redirect_to_the_updated_user
     User.stubs(:find).returns(mock_user(update: true))
-    @controller.expects(:resource_url).returns('http://test.host/')
     put :update, params: { id: '42' }
 
-    assert_redirected_to 'http://test.host/'
+    assert_response :see_other
+    assert_redirected_to 'http://test.host/users/42'
   end
 
   def test_redirect_to_the_users_list_if_show_undefined
     @controller.class.send(:actions, :all, except: :show)
     User.stubs(:find).returns(mock_user(update: true))
-    @controller.expects(:collection_url).returns('http://test.host/')
     put :update, params: { id: '42' }
 
-    assert_redirected_to 'http://test.host/'
+    assert_redirected_to 'http://test.host/users'
   end
 
   def test_show_flash_message_when_success
@@ -353,7 +351,6 @@ class DestroyActionBaseTest < ActionController::TestCase
       false
     end
     User.expects(:find).with('42').returns(user)
-    @controller.expects(:collection_url).returns('http://test.host/users')
     delete :destroy, params: { id: '42' }
 
     assert_response :see_other
@@ -372,19 +369,17 @@ class DestroyActionBaseTest < ActionController::TestCase
 
   def test_redirects_to_users_list
     User.stubs(:find).returns(mock_user(destroy: true))
-    @controller.expects(:collection_url).returns('http://test.host/')
     delete :destroy, params: { id: '42' }
 
     assert_response :see_other
-    assert_redirected_to 'http://test.host/'
+    assert_redirected_to 'http://test.host/users'
   end
 
   def test_redirects_to_collection_when_destroy_returns_false_without_model_errors
     User.stubs(:find).returns(mock_user(destroy: false))
-    @controller.expects(:collection_url).returns('http://test.host/')
     delete :destroy, params: { id: '42' }
 
     assert_response :see_other
-    assert_redirected_to 'http://test.host/'
+    assert_redirected_to 'http://test.host/users'
   end
 end
