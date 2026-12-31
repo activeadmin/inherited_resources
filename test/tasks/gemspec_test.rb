@@ -3,6 +3,7 @@ require "minitest/autorun"
 require "bundler"
 require "fileutils"
 require "open3"
+require "rubygems/package"
 require "tmpdir"
 
 class GemspecTest < Minitest::Test
@@ -22,5 +23,12 @@ class GemspecTest < Minitest::Test
 
     assert_predicate status, :success?, "gem build failed (#{status})\n#{stdout}\n#{stderr}"
     assert_path_exists @gem_path
+
+    files = Gem::Package.new(@gem_path).contents
+
+    assert_includes files, "app/controllers/inherited_resources/base.rb"
+    assert_includes files, "lib/inherited_resources.rb"
+    assert_includes files, "lib/generators/rails/templates/controller.rb.tt"
+    assert_empty files.grep(/\Atest/)
   end
 end
