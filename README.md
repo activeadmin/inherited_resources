@@ -546,11 +546,12 @@ To declare an resource of current controller  as singleton, you just have to giv
 class ManagersController < InheritedResources::Base
   defaults :singleton => true
   belongs_to :project
-  # singleton_belongs_to :project
 end
 ```
 
 So now you can use urls like "/projects/1/manager".
+
+It will deal with everything again and hide the action :index from you.
 
 In the case of nested resources (when some of the can be singletons) you can declare it separately
 
@@ -559,12 +560,11 @@ class WorkersController < InheritedResources::Base
   #defaults :singleton => true #if you have only single worker
   belongs_to :project
   belongs_to :manager, :singleton => true
+  # singleton_belongs_to :manager
 end
 ```
 
 This is correspond urls like "/projects/1/manager/workers/1".
-
-It will deal with everything again and hide the action :index from you.
 
 ## Namespaced Controllers
 
