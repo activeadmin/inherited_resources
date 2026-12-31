@@ -95,7 +95,7 @@ class IndexActionBaseTest < ActionController::TestCase
     User.stubs(:all).returns([mock_user])
     get :index
 
-    assert_instance_of Array, assigns(:users)
+    assert_equal [mock_user], assigns(:users)
   end
 end
 
@@ -224,6 +224,7 @@ class CreateActionBaseTest < ActionController::TestCase
     User.stubs(:new).returns(mock_user(save: true))
     post :create, format: :js
 
+    assert_equal 'Create JS', @response.body.strip
     assert_equal 'User was successfully created.', flash[:notice]
   end
 
@@ -299,6 +300,7 @@ class UpdateActionBaseTest < ActionController::TestCase
     User.stubs(:find).returns(mock_user(update: true))
     put :update, params: { id: '42' }, format: :js
 
+    assert_equal 'Update JS', @response.body.strip
     assert_equal 'User was successfully updated.', flash[:notice]
   end
 
@@ -340,6 +342,7 @@ class DestroyActionBaseTest < ActionController::TestCase
     User.stubs(:find).returns(mock_user(destroy: true))
     delete :destroy, params: { id: '42' }, format: :js
 
+    assert_equal 'Destroy JS', @response.body.strip
     assert_equal 'User was successfully destroyed.', flash[:notice]
   end
 

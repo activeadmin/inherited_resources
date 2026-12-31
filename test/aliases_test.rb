@@ -144,7 +144,9 @@ class AliasesTest < ActionController::TestCase
 
     post :create
 
+    assert_response :created
     assert_equal "http://test.host/", @response.location
+    assert_equal "XML", @response.body
   end
 
   protected
