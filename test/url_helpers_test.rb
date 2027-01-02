@@ -174,6 +174,14 @@ end
 class ImageButtonsController < ButtonsController
 end
 
+class Lamp < ModelBase
+end
+
+class LampsController < InheritedResources::Base
+  optional_belongs_to :house
+  custom_actions resource: :dim, collection: :search
+end
+
 # Create a TestHelper module with some helpers
 class UrlHelpersTest < ActiveSupport::TestCase
   def mock_polymorphic(controller, route)
@@ -994,6 +1002,65 @@ class UrlHelpersTest < ActiveSupport::TestCase
 
       assert_equal "#{action} location", controller.send(:"#{action}_resources_path")
       assert_includes helper_methods, :"#{action}_resources_path"
+    end
+  end
+
+  def test_url_helpers_with_custom_actions_on_polymorphic_belongs_to # rubocop:disable Minitest/NoAssertions
+    house = House.new
+    house.stubs(:persisted?).returns(true)
+    lamp = Lamp.new
+    lamp.stubs(:persisted?).returns(true)
+
+    new_lamp = Lamp.new
+    Lamp.stubs(:new).returns(new_lamp)
+    new_lamp.stubs(:persisted?).returns(false)
+
+    controller = LampsController.new
+    controller.instance_variable_set(:@parent_type, :house)
+    controller.instance_variable_set(:@house, house)
+    controller.instance_variable_set(:@lamp, lamp)
+
+    [:url, :path].each do |path_or_url|
+      mock_polymorphic(controller, "dim_house_lamp_#{path_or_url}").with(house, lamp).once
+      controller.send(:"dim_resource_#{path_or_url}")
+
+      mock_polymorphic(controller, "search_house_lamps_#{path_or_url}").with(house).once
+      controller.send(:"search_resources_#{path_or_url}")
+    end
+
+    # With options
+    mock_polymorphic(controller, "dim_house_lamp_url").with(house, lamp, { page: 1 }).once
+    controller.send(:dim_resource_url, page: 1)
+
+    mock_polymorphic(controller, "search_house_lamps_url").with(house, { page: 1 }).once
+    controller.send(:search_resources_url, page: 1)
+
+    # With args
+    controller.expects("polymorphic_url").with([house, :arg], { action: :dim }).once
+    controller.send(:dim_resource_url, :arg)
+
+    controller.expects("polymorphic_url").with([:arg, new_lamp], { action: :search }).once
+    controller.send(:search_resources_url, :arg)
+  end
+
+  def test_url_helpers_with_custom_actions_on_optional_belongs_to # rubocop:disable Minitest/NoAssertions
+    lamp = Lamp.new
+    lamp.stubs(:persisted?).returns(true)
+
+    new_lamp = Lamp.new
+    Lamp.stubs(:new).returns(new_lamp)
+    new_lamp.stubs(:persisted?).returns(false)
+
+    controller = LampsController.new
+    controller.instance_variable_set(:@parent_type, nil)
+    controller.instance_variable_set(:@lamp, lamp)
+
+    [:url, :path].each do |path_or_url|
+      mock_polymorphic(controller, "dim_lamp_#{path_or_url}").with(lamp).once
+      controller.send(:"dim_resource_#{path_or_url}")
+
+      mock_polymorphic(controller, "search_lamps_#{path_or_url}").with().once
+      controller.send(:"search_resources_#{path_or_url}")
     end
   end
 
